@@ -3,10 +3,9 @@ main = "src/index.js"
 compatibility_date = "2025-06-01"
 
 # Ruta de producción: el Worker sirve /api/* bajo el dominio propio.
-# Activar cuando el dominio rosales.top esté en la cuenta de Cloudflare:
-# routes = [
-#   { pattern = "ciclos.rosales.top/api/*", zone_name = "rosales.top" }
-# ]
+routes = [
+  { pattern = "ciclos.rosales.top/api/*", zone_name = "rosales.top" }
+]
 
 [vars]
 PUBLIC_SITE_URL = "https://ciclos.rosales.top"
@@ -19,5 +18,4 @@ PAGES_PROJECT = "ciclos-vida"
 [[d1_databases]]
 binding = "DB"
 database_name = "ciclos-vida-db"
-# Reemplazar con el id real: npx wrangler d1 info ciclos-vida-db
-database_id = "REEMPLAZAR_POR_ID_DE_D1"
+database_id = "6108a24b-0685-4b0d-8b6e-03bc882c846c"
