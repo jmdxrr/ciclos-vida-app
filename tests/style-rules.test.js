@@ -6,6 +6,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ARTICLES } from '../blog/articles.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const SRC = join(ROOT, 'src');
@@ -166,6 +167,37 @@ describe('regla: headers que envuelven en móvil', () => {
       expect(content, page).toMatch(/flex flex-wrap/);
       expect(content, page).toMatch(/min-w-0/);
       expect(content, page).toMatch(/shrink-0/);
+    }
+  });
+});
+
+describe('regla: selectores de fecha compactos (día estrecho, mes flexible)', () => {
+  it('DateSelect usa columna de día angosta (4.5rem) y mes flexible', () => {
+    const dateSelect = readComponent('DateSelect.tsx');
+    expect(dateSelect).toMatch(/grid-cols-\[4\.5rem_minmax\(0,1fr\)\]/);
+    expect(dateSelect).not.toMatch(/grid-cols-2\b/);
+  });
+  it('Calculadora y Simulador usan DateSelect (sin selects anchos a mano)', () => {
+    for (const page of ['Calculator.tsx', 'Simulator.tsx']) {
+      const content = readFileSync(join(SRC, 'pages', page), 'utf8');
+      expect(content, page).toMatch(/<DateSelect/);
+    }
+  });
+});
+
+describe('regla: favicon de marca en todas las páginas servidas', () => {
+  it('toda página HTML declara /favicon.png', () => {
+    const pages = [
+      'index.html',
+      'ciclos-dinero-prosperidad-abundancia.html',
+      'control-vida-exito-ciclos.html',
+      'periodos-ciclo-anual.html',
+      'blog.html',
+      ...ARTICLES.map((article) => `blog/${article.slug}.html`),
+    ];
+    for (const page of pages) {
+      const content = readFileSync(join(ROOT, page), 'utf8');
+      expect(content, page).toContain('href="/favicon.png"');
     }
   });
 });

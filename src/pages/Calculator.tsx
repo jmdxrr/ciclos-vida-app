@@ -2,14 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { Alert, Button, Card, Field } from '../components/ui';
-
-const MONTHS = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
-
-const SELECT_CLASSES =
-  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/40';
+import { DateSelect } from '../components/DateSelect';
 
 export function Calculator() {
   const navigate = useNavigate();
@@ -71,30 +64,12 @@ export function Calculator() {
             value={subjectName}
             onChange={(e) => setSubjectName(e.target.value)}
           />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600">Día de nacimiento</span>
-              <select value={birthDay} onChange={(e) => setBirthDay(e.target.value)} className={SELECT_CLASSES}>
-                <option value="">Día</option>
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
-                  <option key={day} value={day}>
-                    {day}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-xs font-medium text-slate-600">Mes de nacimiento</span>
-              <select value={birthMonth} onChange={(e) => setBirthMonth(e.target.value)} className={SELECT_CLASSES}>
-                <option value="">Mes</option>
-                {MONTHS.map((month, index) => (
-                  <option key={month} value={index + 1}>
-                    {month}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <DateSelect
+            day={birthDay}
+            month={birthMonth}
+            onDayChange={setBirthDay}
+            onMonthChange={setBirthMonth}
+          />
           {error ? <Alert>{error}</Alert> : null}
           <Button type="submit" disabled={submitting} className="mx-auto px-6">
             {submitting ? 'Calculando…' : 'Calcular mi Ciclo Anual'}

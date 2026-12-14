@@ -2,16 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { Alert, Button, Card } from '../components/ui';
-
-const MONTHS = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
+import { DateSelect } from '../components/DateSelect';
 
 const MAX_PEOPLE = 10;
-
-const SELECT_CLASSES =
-  'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/40';
 
 interface PersonDraft {
   key: number;
@@ -101,25 +94,13 @@ export function Simulator() {
             <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Fecha de simulación
             </h2>
-            <div className="mt-2 grid grid-cols-2 gap-3">
-              <label className="block">
-                <span className="text-xs font-medium text-slate-600">Día</span>
-                <select value={simDay} onChange={(e) => setSimDay(e.target.value)} className={`mt-1 ${SELECT_CLASSES}`}>
-                  <option value="">Día</option>
-                  {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
-                    <option key={day} value={day}>{day}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="text-xs font-medium text-slate-600">Mes</span>
-                <select value={simMonth} onChange={(e) => setSimMonth(e.target.value)} className={`mt-1 ${SELECT_CLASSES}`}>
-                  <option value="">Mes</option>
-                  {MONTHS.map((month, index) => (
-                    <option key={month} value={index + 1}>{month}</option>
-                  ))}
-                </select>
-              </label>
+            <div className="mt-2">
+              <DateSelect
+                day={simDay}
+                month={simMonth}
+                onDayChange={setSimDay}
+                onMonthChange={setSimMonth}
+              />
             </div>
             <p className="mt-1.5 text-xs text-slate-400">
               Se simula la próxima ocurrencia de esa fecha (si ya pasó este año, el año siguiente).
@@ -134,52 +115,38 @@ export function Simulator() {
               {people.map((person, index) => (
                 <div
                   key={person.key}
-                  className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[1.4fr_0.7fr_1fr_auto] sm:items-end"
+                  className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto] sm:items-center"
                 >
                   <label className="block min-w-0">
                     <span className="text-xs font-medium text-slate-600">
-                      Nombre {index + 1} <span className="text-slate-400">(opcional)</span>
+                      Persona {index + 1} <span className="text-slate-400">(nombre opcional)</span>
                     </span>
                     <input
                       value={person.name}
                       maxLength={80}
-                      placeholder={`Persona ${index + 1}`}
+                      placeholder={`Nombre ${index + 1}`}
                       onChange={(e) => updatePerson(person.key, { name: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/40"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/40"
                     />
                   </label>
-                  <label className="block min-w-0">
-                    <span className="text-xs font-medium text-slate-600">Día nac.</span>
-                    <select
-                      value={person.birthDay}
-                      onChange={(e) => updatePerson(person.key, { birthDay: e.target.value })}
-                      className={`mt-1 ${SELECT_CLASSES}`}
-                    >
-                      <option value="">Día</option>
-                      {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => (
-                        <option key={day} value={day}>{day}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block min-w-0">
-                    <span className="text-xs font-medium text-slate-600">Mes nac.</span>
-                    <select
-                      value={person.birthMonth}
-                      onChange={(e) => updatePerson(person.key, { birthMonth: e.target.value })}
-                      className={`mt-1 ${SELECT_CLASSES}`}
-                    >
-                      <option value="">Mes</option>
-                      {MONTHS.map((month, monthIndex) => (
-                        <option key={month} value={monthIndex + 1}>{month}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="min-w-0">
+                    <span className="text-xs font-medium text-slate-600">Nacimiento</span>
+                    <div className="mt-1">
+                      <DateSelect
+                        day={person.birthDay}
+                        month={person.birthMonth}
+                        onDayChange={(value) => updatePerson(person.key, { birthDay: value })}
+                        onMonthChange={(value) => updatePerson(person.key, { birthMonth: value })}
+                        showLabels={false}
+                      />
+                    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => removePerson(person.key)}
                     disabled={people.length <= 1}
                     aria-label={`Quitar persona ${index + 1}`}
-                    className="mx-auto flex h-9 w-9 shrink-0 items-center justify-center self-end rounded-lg border border-slate-300 bg-white text-slate-500 shadow-sm transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                    className="mx-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-500 shadow-sm transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
                   >
                     ✕
                   </button>

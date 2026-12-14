@@ -1,0 +1,96 @@
+// Pruebas de regresión del blog: 10 artículos SEO por José Rosales,
+// generados desde blog/articles.mjs (fuente única de verdad).
+
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ARTICLES, AUTHOR } from '../blog/articles.mjs';
+
+const ROOT = join(import.meta.dirname, '..');
+const read = (path) => readFileSync(join(ROOT, path), 'utf8');
+
+describe('fuente de contenido del blog', () => {
+  it('tiene exactamente 10 artículos con los campos SEO obligatorios', () => {
+    expect(ARTICLES).toHaveLength(10);
+    for (const article of ARTICLES) {
+      expect(article.slug, JSON.stringify(article)).toMatch(/^[a-z0-9-]+$/);
+      expect(article.title.length, article.slug).toBeGreaterThan(20);
+      expect(article.description.length, article.slug).toBeGreaterThan(80);
+      expect(article.keywords.length, article.slug).toBeGreaterThanOrEqual(3);
+      expect(article.date, article.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(article.body.length, article.slug).toBeGreaterThan(3);
+    }
+  });
+
+  it('cubre los 10 aspectos más buscados en Colombia', () => {
+    const allKeywords = ARTICLES.flatMap((article) => article.keywords).join(' ');
+    for (const aspect of [
+      'dinero', 'empleo', 'amor', 'salud', 'inversiones',
+      'horóscopo', 'suerte', 'cumpleaños', 'contratos', 'propósitos',
+    ]) {
+      expect(allKeywords, `falta el aspecto: ${aspect}`).toMatch(new RegExp(aspect, 'i'));
+    }
+  });
+
+  it('el autor es José Rosales con avatar publicado', () => {
+    expect(AUTHOR.name).toBe('José Rosales');
+    expect(existsSync(join(ROOT, 'public', AUTHOR.avatar.replace(/^\//, '')))).toBe(true);
+    expect(statSync(join(ROOT, 'public', AUTHOR.avatar.replace(/^\//, ''))).size).toBeLessThan(200_000);
+  });
+});
+
+describe('HTML generado del blog', () => {
+  it('existe el índice y los 10 artículos', () => {
+    expect(existsSync(join(ROOT, 'blog.html'))).toBe(true);
+    for (const article of ARTICLES) {
+      expect(existsSync(join(ROOT, 'blog', `${article.slug}.html`)), article.slug).toBe(true);
+    }
+  });
+
+  it('cada artículo es una página SEO completa: canonical, JSON-LD, autor, favicon y CTA', () => {
+    for (const article of ARTICLES) {
+      const html = read(`blog/${article.slug}.html`);
+      expect(html, article.slug).toContain(`<link rel="canonical" href="https://ciclos.rosales.top/blog/${article.slug}" />`);
+      expect(html, article.slug).toContain('"@type": "BlogPosting"');
+      expect(html, article.slug).toContain(`"name": "${AUTHOR.name}"`);
+      expect(html, article.slug).toContain('property="og:title"');
+      expect(html, article.slug).toContain('href="/favicon.png"');
+      expect(html, article.slug).toContain(AUTHOR.avatar);
+      expect(html, article.slug).toContain('href="/"');
+      expect(html, article.slug).toContain('Sigue leyendo');
+      // Tema claro y sin afiliados
+      expect(html, article.slug).not.toMatch(/bg-slate-9\d\d/);
+      expect(html, article.slug).not.toMatch(/buscalibre|afiliado=/);
+      // Palabras clave presentes en el contenido servido
+      for (const keyword of article.keywords.slice(0, 2)) {
+        expect(html.toLowerCase(), `${article.slug}: ${keyword}`).toContain(keyword.toLowerCase());
+      }
+    }
+  });
+
+  it('el índice /blog lista los 10 artículos con autor y avatar', () => {
+    const html = read('blog.html');
+    expect(html).toContain('"@type": "Blog"');
+    expect(html).toContain(`"name": "${AUTHOR.name}"`);
+    for (const article of ARTICLES) {
+      expect(html).toContain(`/blog/${article.slug}`);
+      expect(html).toContain(article.title);
+    }
+  });
+
+  it('el sitemap incluye /blog y los 10 artículos', () => {
+    const sitemap = read('public/sitemap.xml');
+    expect(sitemap).toContain('https://ciclos.rosales.top/blog</loc>');
+    for (const article of ARTICLES) {
+      expect(sitemap).toContain(`/blog/${article.slug}</loc>`);
+    }
+  });
+
+  it('el build del blog es reproducible (salida = fuente)', () => {
+    for (const article of ARTICLES) {
+      const html = read(`blog/${article.slug}.html`);
+      expect(html, article.slug).toContain(article.title);
+      expect(html, article.slug).toContain(article.body[0].p.slice(0, 40));
+    }
+  });
+});
