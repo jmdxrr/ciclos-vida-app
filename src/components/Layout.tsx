@@ -1,0 +1,84 @@
+import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { useAuth } from '../auth';
+
+export function Logo() {
+  return (
+    <svg viewBox="0 0 32 32" className="h-7 w-7 shrink-0" aria-hidden="true">
+      <circle cx="16" cy="16" r="6" fill="#f59e0b" />
+      <g stroke="#818cf8" strokeWidth="1.6" fill="none">
+        <circle cx="16" cy="16" r="10.5" strokeDasharray="3.34 7" />
+        <circle cx="16" cy="16" r="14" strokeDasharray="5 6.5" opacity="0.5" />
+      </g>
+    </svg>
+  );
+}
+
+function HeaderAuthButtons() {
+  const { user, loading, signOut } = useAuth();
+  if (loading) return null;
+  if (user) {
+    return (
+      <div className="flex shrink-0 items-center gap-2">
+        <Link to="/mis-reportes" className="text-xs text-slate-300 hover:text-white">
+          Mis reportes
+        </Link>
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className="text-xs text-slate-500 underline hover:text-slate-300"
+        >
+          Salir
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      <Link to="/login" className="text-xs text-slate-300 hover:text-white">
+        Ingresar
+      </Link>
+      <Link
+        to="/registro"
+        className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400"
+      >
+        Crear cuenta
+      </Link>
+    </div>
+  );
+}
+
+interface LayoutProps {
+  children: ReactNode;
+}
+
+export function Layout({ children }: LayoutProps) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-white/10 bg-slate-950/80">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
+          <Link to="/" className="flex min-w-0 items-center gap-2">
+            <Logo />
+            <span className="truncate text-sm font-semibold text-white">Ciclos de la Vida</span>
+          </Link>
+          <nav className="ml-auto flex flex-wrap items-center gap-3">
+            <Link to="/" className="shrink-0 text-xs text-slate-300 hover:text-white">
+              Calculadora
+            </Link>
+            <a href="/periodos-ciclo-anual" className="shrink-0 text-xs text-slate-300 hover:text-white">
+              Los 7 Períodos
+            </a>
+            <HeaderAuthButtons />
+          </nav>
+        </div>
+      </header>
+      <main className="flex-1">{children}</main>
+      <footer className="border-t border-white/10 py-6">
+        <p className="mx-auto max-w-6xl px-4 text-center text-xs text-slate-500">
+          Ciclos de la Vida · Basado en la obra «El Dominio del Destino con los Ciclos de la Vida»
+          de H. Spencer Lewis · <Link to="/" className="underline hover:text-slate-300">ciclos.rosales.top</Link>
+        </p>
+      </footer>
+    </div>
+  );
+}

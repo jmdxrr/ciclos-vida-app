@@ -1,0 +1,50 @@
+-- Esquema D1: Ciclos de la Vida (ciclos.rosales.top)
+-- Aplicar con: npx wrangler d1 execute ciclos-vida-db --file schema.sql --remote
+
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY, -- UUID v4
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    full_name TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    id TEXT PRIMARY KEY, -- UUID v4
+    user_id TEXT NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS annual_cycle_reports (
+    id TEXT PRIMARY KEY, -- UUID v4
+    user_id TEXT NULL, -- NULL si es cálculo anónimo
+    anonymous_session_id TEXT NOT NULL, -- Cookie UUID persistente del navegador
+    subject_name TEXT, -- Nombre opcional ingresado por el usuario
+    birth_day INTEGER NOT NULL CHECK(birth_day BETWEEN 1 AND 31),
+    birth_month INTEGER NOT NULL CHECK(birth_month BETWEEN 1 AND 12),
+    cycle_start_date TEXT NOT NULL, -- YYYY-MM-DD
+    cycle_end_date TEXT NOT NULL,   -- YYYY-MM-DD
+    periods_json TEXT NOT NULL,     -- Array JSON con los 7 períodos (número, inicio, fin, días)
+    client_ip_hash TEXT,
+    user_agent TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Rate limiting de login/registro: 5 fallos por IP y hora.
+CREATE TABLE IF NOT EXISTS auth_attempts (
+    ip_hash TEXT NOT NULL,
+    action TEXT NOT NULL, -- 'login' | 'register'
+    ok INTEGER NOT NULL,  -- 1 éxito, 0 fallo
+    created_at DATETIME NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_reports_user_id ON annual_cycle_reports(user_id);
+CREATE INDEX IF NOT EXISTS idx_reports_anon_id ON annual_cycle_reports(anonymous_session_id);
+CREATE INDEX IF NOT EXISTS idx_reports_created_at ON annual_cycle_reports(created_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_auth_attempts_ip ON auth_attempts(ip_hash, action, created_at);

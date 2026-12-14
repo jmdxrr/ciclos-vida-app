@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+*.local
+
+# Fuentes originales del producto (PDF del libro y hojas Excel): no se publican en el repo.
+*.pdf
+*.xlsx
+
+# Sistema
+.DS_Store
+Thumbs.db
+especificaci_n_funcional_y_t_cnica_ciclos_de_la_vida.md
