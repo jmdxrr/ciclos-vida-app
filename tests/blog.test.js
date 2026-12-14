@@ -37,8 +37,17 @@ describe('fuente de contenido del blog', () => {
     expect(AUTHOR.bio).toBe(
       'Aprendiz permanente, estudioso de los ciclos de la vida y los ritmos cósmicos.',
     );
+    // Sin cargo aparte: la presentación vive solo en la bio (cero redundancia).
+    expect(AUTHOR).not.toHaveProperty('role');
     expect(existsSync(join(ROOT, 'public', AUTHOR.avatar.replace(/^\//, '')))).toBe(true);
     expect(statSync(join(ROOT, 'public', AUTHOR.avatar.replace(/^\//, ''))).size).toBeLessThan(200_000);
+  });
+
+  it('la presentación aparece una sola vez por página del blog', () => {
+    for (const file of ['blog.html', ...ARTICLES.map((article) => `blog/${article.slug}.html`)]) {
+      const occurrences = read(file).split('Aprendiz permanente').length - 1;
+      expect(occurrences, file).toBe(1);
+    }
   });
 
   it('cero restos del nombre real del autor en el blog servido', () => {

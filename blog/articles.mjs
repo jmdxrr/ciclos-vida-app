@@ -5,7 +5,6 @@
 
 export const AUTHOR = {
   name: 'Pensator',
-  role: 'Aprendiz permanente',
   bio: 'Aprendiz permanente, estudioso de los ciclos de la vida y los ritmos cósmicos.',
   avatar: '/avatars/jose-rosales.jpg',
 };

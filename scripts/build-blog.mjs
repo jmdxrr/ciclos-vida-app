@@ -52,7 +52,6 @@ const AUTHOR_CARD = `
     <img src="${AUTHOR.avatar}" alt="Avatar de ${AUTHOR.name}" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-amber-200" />
     <div class="min-w-0">
       <p class="text-sm font-semibold text-slate-900">${AUTHOR.name}</p>
-      <p class="text-xs font-medium text-amber-700">${AUTHOR.role}</p>
       <p class="mt-1 text-xs leading-relaxed text-slate-600">${AUTHOR.bio}</p>
     </div>
   </aside>`;
