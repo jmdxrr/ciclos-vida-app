@@ -5,6 +5,8 @@ import { Calculator } from './pages/Calculator';
 import { Report } from './pages/Report';
 import { MyReports } from './pages/MyReports';
 import { Login, Register } from './pages/Auth';
+import { Simulator } from './pages/Simulator';
+import { SimulationResult } from './pages/SimulationResult';
 
 export default function App() {
   return (
@@ -14,6 +16,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Calculator />} />
             <Route path="/reporte/:id" element={<Report />} />
+            <Route path="/simulador" element={<Simulator />} />
+            <Route path="/simulacion/:id" element={<SimulationResult />} />
             <Route path="/mis-reportes" element={<MyReports />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registro" element={<Register />} />

@@ -87,6 +87,22 @@ export function computeCycle(birthMonth, birthDay, today) {
   return { startMs, endMs: nextBirthdayMs - DAY_MS, nextBirthdayMs };
 }
 
+/**
+ * Próxima ocurrencia de un día/mes a partir de "hoy" (America/Bogota).
+ * Si la fecha de este año ya pasó, devuelve la del año siguiente.
+ * Un 29-feb en año no bisiesto se resuelve como 1-mar (misma regla que los cumpleaños).
+ */
+export function nextOccurrence(day, month, today) {
+  const candidate = birthdayInYear(today.y, month, day);
+  const todayMs = utc(today.y, today.m, today.d);
+  if (candidate >= todayMs) {
+    return { y: today.y, m: Number((new Date(candidate)).toISOString().slice(5, 7)), d: Number(new Date(candidate).toISOString().slice(8, 10)), iso: new Date(candidate).toISOString().slice(0, 10) };
+  }
+  const next = birthdayInYear(today.y + 1, month, day);
+  const iso = new Date(next).toISOString().slice(0, 10);
+  return { y: today.y + 1, m: Number(iso.slice(5, 7)), d: Number(iso.slice(8, 10)), iso };
+}
+
 /** Datos estáticos del reporte: ciclo + 7 períodos (fechas fijas, sin estado diario). */
 export function computeReportData(birthMonth, birthDay, today) {
   const { startMs, endMs } = computeCycle(birthMonth, birthDay, today);

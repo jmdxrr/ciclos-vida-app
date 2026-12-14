@@ -14,7 +14,6 @@ export interface Period {
   number: number;
   planet: string;
   planet_symbol: string;
-  weekday: string;
   start_date: string;
   end_date: string;
   days: number;
@@ -46,6 +45,31 @@ export interface ReportSummary {
   birth_month: number;
   cycle_start_date: string;
   cycle_end_date: string;
+  created_at: string;
+}
+
+export interface SimulationPerson {
+  name: string | null;
+  birth_day: number;
+  birth_month: number;
+  cycle: { start_date: string; end_date: string };
+  current_period: Period | null;
+  periods: Period[];
+}
+
+export interface Simulation {
+  id: string;
+  sim_date: string;
+  created_at: string;
+  generated_for_date: string;
+  people: SimulationPerson[];
+}
+
+export interface SimulationSummary {
+  id: string;
+  sim_date: string;
+  people_count: number;
+  people_names: string[];
   created_at: string;
 }
 

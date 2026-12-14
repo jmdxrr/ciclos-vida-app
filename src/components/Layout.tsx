@@ -65,6 +65,9 @@ export function Layout({ children }: LayoutProps) {
             <Link to="/" className="shrink-0 text-xs text-slate-600 hover:text-slate-900">
               Calculadora
             </Link>
+            <Link to="/simulador" className="shrink-0 text-xs text-slate-600 hover:text-slate-900">
+              Simulador
+            </Link>
             <a href="/periodos-ciclo-anual" className="shrink-0 text-xs text-slate-600 hover:text-slate-900">
               Los 7 Períodos
             </a>

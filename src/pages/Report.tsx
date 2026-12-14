@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import type { Report } from '../types';
 import { api, ApiError, formatBirthDate, formatIsoDate } from '../lib/api';
 import { downloadReportPdf } from '../lib/pdf';
-import { AffiliateBlock } from '../components/AffiliateBlock';
 import { PeriodCard } from '../components/PeriodCard';
 import { Alert, Button, Card } from '../components/ui';
 
@@ -86,7 +85,7 @@ export function Report() {
           <Card className="border-amber-400 bg-gradient-to-b from-amber-100 to-white ring-1 ring-amber-400">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="min-w-0 truncate text-sm font-semibold text-slate-900">
-                Período actual: {current.number} · {current.planet_symbol} {current.planet} ({current.weekday})
+                Período actual: {current.number} · {current.planet_symbol} {current.planet}
               </h2>
               {current.is_transition_day ? (
                 <span className="shrink-0 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
@@ -135,15 +134,12 @@ export function Report() {
 
       {/* Los 7 períodos */}
       <h2 className="mt-10 text-base font-semibold text-slate-900">Los 7 períodos de tu ciclo anual</h2>
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         {report.periods.map((period) => (
           <PeriodCard key={period.number} period={period} />
         ))}
       </div>
 
-      <div className="mt-10">
-        <AffiliateBlock />
-      </div>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <DownloadPdfButton report={report} />
         <Link to="/" className="text-xs text-slate-500 underline hover:text-slate-700">

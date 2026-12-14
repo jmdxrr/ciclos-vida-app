@@ -1,4 +1,4 @@
-import type { Report, ReportSummary, User } from '../types';
+import type { Report, ReportSummary, Simulation, SimulationSummary, User } from '../types';
 
 export class ApiError extends Error {
   status: number;
@@ -58,10 +58,26 @@ export const api = {
   deleteReport(id: string) {
     return request<{ ok: boolean }>(`/api/me/reports/${id}`, { method: 'DELETE' });
   },
+  createSimulation(body: {
+    sim_day: number | string;
+    sim_month: number | string;
+    people: Array<{ name?: string; birth_day: number | string; birth_month: number | string }>;
+  }) {
+    return request<{ simulation: Simulation }>('/api/simulations', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+  getSimulation(id: string) {
+    return request<{ simulation: Simulation }>(`/api/simulations/${id}`);
+  },
+  mySimulations() {
+    return request<{ simulations: SimulationSummary[] }>('/api/me/simulations');
+  },
+  deleteSimulation(id: string) {
+    return request<{ ok: boolean }>(`/api/me/simulations/${id}`, { method: 'DELETE' });
+  },
 };
-
-export const BOOK_AFFILIATE_URL =
-  'https://www.buscalibre.com.co/libro-el-dominio-del-destino-con-los-ciclos-de-la-vida/9788476270950/p/3008827?afiliado=5e80abc308849daa8b29';
 
 const MONTH_NAMES = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',

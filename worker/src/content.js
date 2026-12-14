@@ -11,9 +11,6 @@ export const PLANETS = [
   { number: 7, planet: 'Saturno', symbol: '♄', weekday: 'Sábado' },
 ];
 
-export const BOOK_AFFILIATE_URL =
-  'https://www.buscalibre.com.co/libro-el-dominio-del-destino-con-los-ciclos-de-la-vida/9788476270950/p/3008827?afiliado=5e80abc308849daa8b29';
-
 export const ANNUAL_PERIODS_CONTENT = {
   1: {
     periodNumber: 1,

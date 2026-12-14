@@ -27,7 +27,6 @@ export function buildReportResponse(row, today = todayInBogota()) {
       number: period.number,
       planet: planet.planet,
       planet_symbol: planet.symbol,
-      weekday: planet.weekday,
       start_date: period.start_date,
       end_date: period.end_date,
       days: period.days,

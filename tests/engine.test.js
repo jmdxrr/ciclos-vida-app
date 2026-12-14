@@ -3,6 +3,7 @@ import {
   computeCycle,
   computeReportData,
   isLeapYear,
+  nextOccurrence,
   todayInBogota,
   validateBirthDate,
 } from '../worker/src/engine.js';
@@ -207,7 +208,7 @@ describe('contenido maestro y planetas', () => {
     ]);
   });
 
-  it('la respuesta del reporte asocia cada período con su planeta y contenido', () => {
+  it('la respuesta del reporte asocia cada período con su planeta y contenido (sin día de la semana)', () => {
     const row = {
       id: 'test',
       subject_name: null,
@@ -220,9 +221,32 @@ describe('contenido maestro y planetas', () => {
     };
     const report = buildReportResponse(row, at('2026-12-13'));
     expect(report.periods[0].planet).toBe('Sol');
-    expect(report.periods[0].weekday).toBe('Domingo');
+    expect(report.periods[0]).not.toHaveProperty('weekday');
     expect(report.periods[6].planet).toBe('Saturno');
     expect(report.periods[3].content.title).toContain('Cuarto Período');
+  });
+});
+
+describe('nextOccurrence (resolución de la fecha de simulación)', () => {
+  it('fecha ya pasada este año → año siguiente', () => {
+    const result = nextOccurrence(15, 3, at('2026-12-13'));
+    expect(result.iso).toBe('2027-03-15');
+  });
+  it('hoy mismo → hoy', () => {
+    const result = nextOccurrence(13, 12, at('2026-12-13'));
+    expect(result.iso).toBe('2026-12-13');
+  });
+  it('fecha futura cercana dentro del año en curso', () => {
+    const result = nextOccurrence(25, 12, at('2026-12-13'));
+    expect(result.iso).toBe('2026-12-25');
+  });
+  it('29-feb en año no bisiesto se resuelve como 1-mar', () => {
+    const result = nextOccurrence(29, 2, at('2026-12-13'));
+    expect(result.iso).toBe('2027-03-01');
+  });
+  it('29-feb cuando el próximo año es bisiesto', () => {
+    const result = nextOccurrence(29, 2, at('2023-06-01'));
+    expect(result.iso).toBe('2024-02-29');
   });
 });
 

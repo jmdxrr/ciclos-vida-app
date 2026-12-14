@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { Alert, Button, Card, Field } from '../components/ui';
-import { AffiliateBlock } from '../components/AffiliateBlock';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -157,9 +156,6 @@ export function Calculator() {
         </article>
       </section>
 
-      <div className="mx-auto mt-12 max-w-3xl">
-        <AffiliateBlock />
-      </div>
     </div>
   );
 }

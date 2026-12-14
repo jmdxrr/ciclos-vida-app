@@ -1,8 +1,9 @@
 // API del Ciclo Anual de la Vida — Cloudflare Worker en JS plano, sin build ni bundler.
 // Deploy: cd worker && npx wrangler deploy
 
-import { computeReportData, todayInBogota, validateBirthDate } from './engine.js';
+import { computeReportData, nextOccurrence, todayInBogota, validateBirthDate } from './engine.js';
 import { buildReportResponse } from './reports.js';
+import { buildSimulationResponse } from './simulations.js';
 import {
   anonCookie,
   clearSessionCookie,
@@ -128,11 +129,14 @@ async function linkAnonymousReports(env, request, userId) {
   const cookies = parseCookies(request.headers.get('cookie'));
   const anonId = cookies.anon_id;
   if (!anonId || !UUID_RE.test(anonId)) return;
-  await env.DB.prepare(
-    'UPDATE annual_cycle_reports SET user_id = ? WHERE anonymous_session_id = ? AND user_id IS NULL',
-  )
-    .bind(userId, anonId)
-    .run();
+  await env.DB.batch([
+    env.DB.prepare(
+      'UPDATE annual_cycle_reports SET user_id = ? WHERE anonymous_session_id = ? AND user_id IS NULL',
+    ).bind(userId, anonId),
+    env.DB.prepare(
+      'UPDATE cycle_simulations SET user_id = ? WHERE anonymous_session_id = ? AND user_id IS NULL',
+    ).bind(userId, anonId),
+  ]);
 }
 
 // ----- Rate limiting (login y registro por IP: 5 fallos/hora) -----
@@ -359,10 +363,132 @@ async function handleDeleteReport(request, env, id) {
   return json({ ok: true });
 }
 
+// ----- Simulaciones multi-persona (1 a 10) en una fecha determinada -----
+
+const MAX_SIMULATION_PEOPLE = 10;
+
+function validateSimulationInput(body) {
+  if (typeof body.website === 'string' && body.website.trim() !== '') {
+    return { honeypot: true };
+  }
+  const simDateValidation = validateBirthDate(body.sim_day, body.sim_month);
+  if (!simDateValidation.ok) {
+    return { error: `Fecha de simulación inválida: ${simDateValidation.error}` };
+  }
+  if (!Array.isArray(body.people) || body.people.length < 1) {
+    return { error: 'Incluye al menos una persona en la simulación.' };
+  }
+  if (body.people.length > MAX_SIMULATION_PEOPLE) {
+    return { error: `Máximo ${MAX_SIMULATION_PEOPLE} personas por simulación.` };
+  }
+  const people = [];
+  for (const [index, person] of body.people.entries()) {
+    if (!person || typeof person !== 'object') {
+      return { error: 'Datos de persona inválidos.' };
+    }
+    const validation = validateBirthDate(person.birth_day, person.birth_month);
+    if (!validation.ok) {
+      return { error: `Persona ${index + 1}: ${validation.error}` };
+    }
+    const name =
+      typeof person.name === 'string' && person.name.trim() !== ''
+        ? person.name.trim().slice(0, 80)
+        : null;
+    people.push({ name, birth_day: validation.day, birth_month: validation.month });
+  }
+  return {
+    simDay: simDateValidation.day,
+    simMonth: simDateValidation.month,
+    people,
+  };
+}
+
+async function handleCreateSimulation(request, env) {
+  const body = await readJsonBody(request);
+  const input = validateSimulationInput(body);
+  if (input.honeypot) return json({ ok: true });
+  if (input.error) return json({ error: input.error }, 400);
+  const user = await currentUser(request, env);
+  const cookies = parseCookies(request.headers.get('cookie'));
+  const anonId =
+    cookies.anon_id && UUID_RE.test(cookies.anon_id) ? cookies.anon_id : crypto.randomUUID();
+  const today = todayInBogota();
+  const simDate = nextOccurrence(input.simDay, input.simMonth, today);
+  const id = crypto.randomUUID();
+  const ipHash = await hashIp(env.JWT_SECRET, clientIp(request));
+  const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 200);
+  await env.DB.prepare(
+    `INSERT INTO cycle_simulations
+       (id, user_id, anonymous_session_id, sim_date, people_json, client_ip_hash, user_agent, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+    .bind(
+      id,
+      user?.id ?? null,
+      anonId,
+      simDate.iso,
+      JSON.stringify(input.people),
+      ipHash,
+      userAgent,
+      new Date().toISOString(),
+    )
+    .run();
+  const row = await env.DB.prepare('SELECT * FROM cycle_simulations WHERE id = ?')
+    .bind(id)
+    .first();
+  return json({ simulation: buildSimulationResponse(row) }, 201, { 'set-cookie': anonCookie(anonId) });
+}
+
+async function handleGetSimulation(request, env, id) {
+  if (!UUID_RE.test(id)) return json({ error: 'Simulación no encontrada.' }, 404);
+  const row = await env.DB.prepare('SELECT * FROM cycle_simulations WHERE id = ?')
+    .bind(id)
+    .first();
+  if (!row) return json({ error: 'Simulación no encontrada.' }, 404);
+  return json({ simulation: buildSimulationResponse(row) });
+}
+
+async function handleDeleteSimulation(request, env, id) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'No autenticado.' }, 401);
+  if (!UUID_RE.test(id)) return json({ error: 'Simulación no encontrada.' }, 404);
+  const row = await env.DB.prepare('SELECT id, user_id FROM cycle_simulations WHERE id = ?')
+    .bind(id)
+    .first();
+  if (!row) return json({ error: 'Simulación no encontrada.' }, 404);
+  if (row.user_id !== user.id) {
+    return json({ error: 'No tienes permiso para eliminar esta simulación.' }, 403);
+  }
+  await env.DB.prepare('DELETE FROM cycle_simulations WHERE id = ?').bind(id).run();
+  return json({ ok: true });
+}
+
 async function handleMe(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'No autenticado.' }, 401);
   return json({ user: { id: user.id, email: user.email, full_name: user.full_name } });
+}
+
+async function handleMySimulations(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'No autenticado.' }, 401);
+  const rows = await env.DB.prepare(
+    `SELECT id, sim_date, people_json, created_at
+       FROM cycle_simulations WHERE user_id = ? ORDER BY created_at DESC`,
+  )
+    .bind(user.id)
+    .all();
+  const simulations = (rows.results ?? []).map((row) => {
+    const people = JSON.parse(row.people_json);
+    return {
+      id: row.id,
+      sim_date: row.sim_date,
+      people_count: people.length,
+      people_names: people.map((person) => person.name).filter(Boolean),
+      created_at: row.created_at,
+    };
+  });
+  return json({ user: { id: user.id, email: user.email, full_name: user.full_name }, simulations });
 }
 
 // ----- Router -----
@@ -412,6 +538,23 @@ export default {
       const deleteMatch = path.match(/^\/api\/me\/reports\/([^/]+)$/);
       if (request.method === 'DELETE' && deleteMatch) {
         return withCors(await handleDeleteReport(request, env, deleteMatch[1]), extraHeaders);
+      }
+      if (request.method === 'POST' && path === '/api/simulations') {
+        return withCors(await handleCreateSimulation(request, env), extraHeaders);
+      }
+      const simulationMatch = path.match(/^\/api\/simulations\/([^/]+)$/);
+      if (request.method === 'GET' && simulationMatch) {
+        return withCors(await handleGetSimulation(request, env, simulationMatch[1]), extraHeaders);
+      }
+      if (request.method === 'GET' && path === '/api/me/simulations') {
+        return withCors(await handleMySimulations(request, env), extraHeaders);
+      }
+      const deleteSimulationMatch = path.match(/^\/api\/me\/simulations\/([^/]+)$/);
+      if (request.method === 'DELETE' && deleteSimulationMatch) {
+        return withCors(
+          await handleDeleteSimulation(request, env, deleteSimulationMatch[1]),
+          extraHeaders,
+        );
       }
       return json({ error: 'Ruta no encontrada.' }, 404, extraHeaders);
     } catch (error) {

@@ -1,5 +1,5 @@
 import type { Report } from '../types';
-import { BOOK_AFFILIATE_URL, formatBirthDate, formatIsoDate } from './api';
+import { formatBirthDate, formatIsoDate } from './api';
 
 const MARGIN = 48;
 const PAGE_WIDTH = 595.28; // A4 en puntos
@@ -85,7 +85,7 @@ export async function downloadReportPdf(report: Report): Promise<void> {
     y += 6;
     writeText(period.content.title, { size: 13, bold: true, color: '#111111' });
     writeText(
-      `${period.planet} · ${period.weekday} · del ${formatIsoDate(period.start_date)} al ${formatIsoDate(period.end_date)} (${period.days} días)`,
+      `${period.planet} · del ${formatIsoDate(period.start_date)} al ${formatIsoDate(period.end_date)} (${period.days} días)`,
       { size: 10, color: '#b45309' },
     );
     if (period.is_current && period.days_elapsed !== null && period.days_remaining !== null) {
@@ -111,19 +111,11 @@ export async function downloadReportPdf(report: Report): Promise<void> {
     y += 12;
   }
 
-  // Bloque final: afiliado al libro original
-  ensureSpace(140);
-  doc.setDrawColor('#f59e0b');
+  // Cierre
+  ensureSpace(60);
+  doc.setDrawColor('#e5e7eb');
   doc.line(MARGIN, y - 6, PAGE_WIDTH - MARGIN, y - 6);
   y += 10;
-  writeText('Profundiza en el Dominio de tu Destino', { size: 14, bold: true, color: '#111111' });
-  writeText(
-    'Este sistema proviene del libro «El Dominio del Destino con los Ciclos de la Vida» de H. Spencer Lewis. ' +
-      'Adquiere la obra original y domina cada ciclo de tu vida en:',
-    { size: 10 },
-  );
-  writeText('Adquirir el Libro Original en Buscalibre', { size: 11, bold: true, color: '#1d4ed8' });
-  doc.link(MARGIN, y - 12, CONTENT_WIDTH, 14, { url: BOOK_AFFILIATE_URL });
   writeText(
     `Generado el ${report.generated_for_date} · ciclos.rosales.top`,
     { size: 8, color: '#999999' },
