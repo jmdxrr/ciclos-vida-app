@@ -30,8 +30,8 @@ export function Login() {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-12">
       <Card>
-        <h1 className="text-lg font-bold text-white">Iniciar sesión</h1>
-        <p className="mt-1 text-xs text-slate-400">
+        <h1 className="text-lg font-bold text-slate-900">Iniciar sesión</h1>
+        <p className="mt-1 text-xs text-slate-500">
           Accede para ver y gestionar los reportes que has calculado.
         </p>
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
@@ -58,13 +58,13 @@ export function Login() {
             onChange={(e) => setPassword(e.target.value)}
           />
           {error ? <Alert>{error}</Alert> : null}
-          <Button type="submit" full disabled={submitting}>
+          <Button type="submit" disabled={submitting} className="mx-auto px-6">
             {submitting ? 'Ingresando…' : 'Ingresar'}
           </Button>
         </form>
-        <p className="mt-4 text-center text-xs text-slate-400">
+        <p className="mt-4 text-center text-xs text-slate-500">
           ¿No tienes cuenta?{' '}
-          <Link to="/registro" className="text-amber-300 underline">
+          <Link to="/registro" className="text-amber-700 underline">
             Regístrate gratis
           </Link>
         </p>
@@ -103,8 +103,8 @@ export function Register() {
   return (
     <div className="mx-auto w-full max-w-md px-4 py-12">
       <Card>
-        <h1 className="text-lg font-bold text-white">Crear cuenta</h1>
-        <p className="mt-1 text-xs text-slate-400">
+        <h1 className="text-lg font-bold text-slate-900">Crear cuenta</h1>
+        <p className="mt-1 text-xs text-slate-500">
           Guarda todos tus reportes: tuyos, de familiares o amigos. Si ya calculaste ciclos sin
           cuenta, quedan vinculados automáticamente al registrarte.
         </p>
@@ -140,13 +140,13 @@ export function Register() {
             onChange={(e) => setPassword(e.target.value)}
           />
           {error ? <Alert>{error}</Alert> : null}
-          <Button type="submit" full disabled={submitting}>
+          <Button type="submit" disabled={submitting} className="mx-auto px-6">
             {submitting ? 'Creando cuenta…' : 'Crear cuenta'}
           </Button>
         </form>
-        <p className="mt-4 text-center text-xs text-slate-400">
+        <p className="mt-4 text-center text-xs text-slate-500">
           ¿Ya tienes cuenta?{' '}
-          <Link to="/login" className="text-amber-300 underline">
+          <Link to="/login" className="text-amber-700 underline">
             Inicia sesión
           </Link>
         </p>

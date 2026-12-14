@@ -21,7 +21,6 @@ function DownloadPdfButton({ report }: { report: Report }) {
         }
       }}
       disabled={busy}
-      className="mx-auto"
     >
       {busy ? 'Generando PDF…' : 'Descargar Reporte en PDF'}
     </Button>
@@ -46,7 +45,7 @@ export function Report() {
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-16 text-center">
-        <p className="text-sm text-slate-400">Cargando tu ciclo anual…</p>
+        <p className="text-sm text-slate-500">Cargando tu ciclo anual…</p>
       </div>
     );
   }
@@ -54,10 +53,8 @@ export function Report() {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
         <Alert>{error ?? 'Reporte no encontrado.'}</Alert>
-        <div className="mt-4">
-          <Button onClick={() => window.location.assign('/')} className="mx-auto">
-            Volver a la calculadora
-          </Button>
+        <div className="mt-4 flex justify-center">
+          <Button onClick={() => window.location.assign('/')}>Volver a la calculadora</Button>
         </div>
       </div>
     );
@@ -68,12 +65,12 @@ export function Report() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       {/* Encabezado del reporte */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold text-white sm:text-2xl">
+          <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
             {report.subject_name ? `Ciclo Anual de ${report.subject_name}` : 'Mi Ciclo Anual de la Vida'}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-500">
             Cumpleaños: {formatBirthDate(report.birth_day, report.birth_month)} · Ciclo del{' '}
             {formatIsoDate(report.cycle_start_date)} al {formatIsoDate(report.cycle_end_date)}
           </p>
@@ -86,31 +83,31 @@ export function Report() {
       {/* Período actual destacado */}
       {current ? (
         <div className="mt-6">
-          <Card className="border-amber-500/50 bg-gradient-to-b from-amber-500/10 to-slate-900/60 ring-1 ring-amber-500/40">
+          <Card className="border-amber-400 bg-gradient-to-b from-amber-100 to-white ring-1 ring-amber-400">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="min-w-0 truncate text-sm font-semibold text-white">
+              <h2 className="min-w-0 truncate text-sm font-semibold text-slate-900">
                 Período actual: {current.number} · {current.planet_symbol} {current.planet} ({current.weekday})
               </h2>
               {current.is_transition_day ? (
-                <span className="shrink-0 rounded-full border border-amber-500/40 px-2.5 py-0.5 text-xs text-amber-200">
+                <span className="shrink-0 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
                   Día de transición
                 </span>
               ) : null}
             </div>
-            <p className="mt-2 text-xs text-slate-300">
+            <p className="mt-2 text-xs text-slate-600">
               Del {formatIsoDate(current.start_date)} al {formatIsoDate(current.end_date)} ({current.days} días)
             </p>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl bg-slate-950/50 p-3 text-center">
-                <p className="text-lg font-bold text-white">{current.days_elapsed}</p>
-                <p className="text-xs text-slate-400">días transcurridos</p>
+              <div className="rounded-xl bg-slate-50 p-3 text-center">
+                <p className="text-lg font-bold text-slate-900">{current.days_elapsed}</p>
+                <p className="text-xs text-slate-500">días transcurridos</p>
               </div>
-              <div className="rounded-xl bg-slate-950/50 p-3 text-center">
-                <p className="text-lg font-bold text-white">{current.days_remaining}</p>
-                <p className="text-xs text-slate-400">días restantes</p>
+              <div className="rounded-xl bg-slate-50 p-3 text-center">
+                <p className="text-lg font-bold text-slate-900">{current.days_remaining}</p>
+                <p className="text-xs text-slate-500">días restantes</p>
               </div>
             </div>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
               <div
                 className="h-full rounded-full bg-amber-500"
                 style={{
@@ -119,12 +116,12 @@ export function Report() {
               />
             </div>
             {current.is_transition_day ? (
-              <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-200">
+              <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
                 Estás en un día de transición: evita decisiones críticas (firmas, compras mayores,
                 lanzamientos), pues subsisten influencias del período adyacente.
               </p>
             ) : null}
-            <p className="mt-4 text-xs leading-relaxed text-slate-300">{current.content.summary}</p>
+            <p className="mt-4 text-xs leading-relaxed text-slate-700">{current.content.summary}</p>
           </Card>
         </div>
       ) : (
@@ -137,7 +134,7 @@ export function Report() {
       )}
 
       {/* Los 7 períodos */}
-      <h2 className="mt-10 text-base font-semibold text-white">Los 7 períodos de tu ciclo anual</h2>
+      <h2 className="mt-10 text-base font-semibold text-slate-900">Los 7 períodos de tu ciclo anual</h2>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {report.periods.map((period) => (
           <PeriodCard key={period.number} period={period} />
@@ -147,9 +144,9 @@ export function Report() {
       <div className="mt-10">
         <AffiliateBlock />
       </div>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <DownloadPdfButton report={report} />
-        <Link to="/" className="text-xs text-slate-400 underline hover:text-white">
+        <Link to="/" className="text-xs text-slate-500 underline hover:text-slate-700">
           Calcular otro ciclo
         </Link>
       </div>

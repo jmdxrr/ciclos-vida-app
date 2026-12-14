@@ -6,7 +6,7 @@ export function Logo() {
   return (
     <svg viewBox="0 0 32 32" className="h-7 w-7 shrink-0" aria-hidden="true">
       <circle cx="16" cy="16" r="6" fill="#f59e0b" />
-      <g stroke="#818cf8" strokeWidth="1.6" fill="none">
+      <g stroke="#6366f1" strokeWidth="1.6" fill="none">
         <circle cx="16" cy="16" r="10.5" strokeDasharray="3.34 7" />
         <circle cx="16" cy="16" r="14" strokeDasharray="5 6.5" opacity="0.5" />
       </g>
@@ -20,13 +20,13 @@ function HeaderAuthButtons() {
   if (user) {
     return (
       <div className="flex shrink-0 items-center gap-2">
-        <Link to="/mis-reportes" className="text-xs text-slate-300 hover:text-white">
+        <Link to="/mis-reportes" className="text-xs text-slate-600 hover:text-slate-900">
           Mis reportes
         </Link>
         <button
           type="button"
           onClick={() => void signOut()}
-          className="text-xs text-slate-500 underline hover:text-slate-300"
+          className="text-xs text-slate-400 underline hover:text-slate-600"
         >
           Salir
         </button>
@@ -35,12 +35,12 @@ function HeaderAuthButtons() {
   }
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <Link to="/login" className="text-xs text-slate-300 hover:text-white">
+      <Link to="/login" className="text-xs text-slate-600 hover:text-slate-900">
         Ingresar
       </Link>
       <Link
         to="/registro"
-        className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400"
+        className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm hover:bg-amber-600"
       >
         Crear cuenta
       </Link>
@@ -55,17 +55,17 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-white/10 bg-slate-950/80">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
+      <header className="border-b border-slate-200 bg-white/80 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
           <Link to="/" className="flex min-w-0 items-center gap-2">
             <Logo />
-            <span className="truncate text-sm font-semibold text-white">Ciclos de la Vida</span>
+            <span className="truncate text-sm font-semibold text-slate-900">Ciclos de la Vida</span>
           </Link>
           <nav className="ml-auto flex flex-wrap items-center gap-3">
-            <Link to="/" className="shrink-0 text-xs text-slate-300 hover:text-white">
+            <Link to="/" className="shrink-0 text-xs text-slate-600 hover:text-slate-900">
               Calculadora
             </Link>
-            <a href="/periodos-ciclo-anual" className="shrink-0 text-xs text-slate-300 hover:text-white">
+            <a href="/periodos-ciclo-anual" className="shrink-0 text-xs text-slate-600 hover:text-slate-900">
               Los 7 Períodos
             </a>
             <HeaderAuthButtons />
@@ -73,10 +73,10 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-white/10 py-6">
+      <footer className="border-t border-slate-200 bg-white/60 py-6">
         <p className="mx-auto max-w-6xl px-4 text-center text-xs text-slate-500">
           Ciclos de la Vida · Basado en la obra «El Dominio del Destino con los Ciclos de la Vida»
-          de H. Spencer Lewis · <Link to="/" className="underline hover:text-slate-300">ciclos.rosales.top</Link>
+          de H. Spencer Lewis · <Link to="/" className="underline hover:text-slate-700">ciclos.rosales.top</Link>
         </p>
       </footer>
     </div>

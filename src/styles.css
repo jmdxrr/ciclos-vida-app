@@ -5,6 +5,6 @@
 }
 
 body {
-  @apply bg-slate-950 text-slate-100 antialiased;
+  @apply bg-amber-50 text-slate-800 antialiased;
   font-family: var(--font-sans);
 }

@@ -34,11 +34,11 @@ export function MyReports() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-10">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold text-white">Mis reportes</h1>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <h1 className="truncate text-xl font-bold text-slate-900">Mis reportes</h1>
+          <p className="mt-0.5 text-xs text-slate-500">
             Ciclos guardados: tuyos, de familiares o amigos.
           </p>
         </div>
@@ -54,12 +54,12 @@ export function MyReports() {
       ) : null}
 
       {reports === null ? (
-        <p className="mt-8 text-center text-sm text-slate-400">Cargando…</p>
+        <p className="mt-8 text-center text-sm text-slate-500">Cargando…</p>
       ) : reports.length === 0 ? (
         <div className="mt-8 text-center">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-600">
             Aún no tienes reportes guardados. Calcula tu primer ciclo desde la{' '}
-            <Link to="/" className="text-amber-300 underline">calculadora</Link>; si calculaste siendo
+            <Link to="/" className="text-amber-700 underline">calculadora</Link>; si calculaste siendo
             anónimo, inicia sesión y quedan vinculados automáticamente.
           </p>
         </div>
@@ -67,17 +67,17 @@ export function MyReports() {
         <div className="mt-6 grid grid-cols-1 gap-3">
           {reports.map((report) => (
             <Card key={report.id}>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-white">
+                  <p className="truncate text-sm font-semibold text-slate-900">
                     {report.subject_name ?? 'Sin nombre'}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     Cumpleaños: {formatBirthDate(report.birth_day, report.birth_month)} · Guardado el{' '}
                     {report.created_at.slice(0, 10)}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <Button variant="ghost" onClick={() => navigate(`/reporte/${report.id}`)}>
                     Abrir
                   </Button>
