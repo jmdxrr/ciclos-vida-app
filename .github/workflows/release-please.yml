@@ -1,0 +1,21 @@
+# Bot de release: versionado semver automático a partir de commits convencionales
+# (feat: → minor, fix:/docs:/chore: → patch, feat!: → major). Abre un PR de release;
+# al fusionarlo crea el tag, el GitHub Release y el commit de version.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

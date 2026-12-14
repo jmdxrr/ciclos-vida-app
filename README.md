@@ -30,8 +30,19 @@ de H. Spencer Lewis.
 ## Ciclos de despliegue separados (innegociable)
 
 - **Front**: se publica con `git push` (CI de Cloudflare Pages conectado al repo).
-- **Worker**: cada cambio termina con `cd worker && npx wrangler deploy`.
+- **Worker**: cada cambio termina con `cd worker && npx wrangler deploy` — jamás por CI.
 - Los builds no se pisan: un solo artefacto por archivo.
+
+## CI y versionado (GitHub)
+
+- **CI** (`.github/workflows/ci.yml`): `npm ci` + suite Vitest + `tsc --noEmit` +
+  build en cada push a `main` y en cada PR. Nada entra a main con la suite rota.
+- **Bot de release** (`.github/workflows/release-please.yml`, release-please v4,
+  `release-type: node`): convierte los commits convencionales en versiones semver
+  (`feat:` → minor, `fix:`/`docs:`/`chore:` → patch, `feat!:` → major). Abre un PR
+  de release con changelog; al fusionarlo crea el tag y el GitHub Release.
+- Flujo de trabajo: rama feature → PR → CI verde → merge a `main` → Cloudflare Pages
+  publica el front; el Worker se despliega a mano solo si lo tocó el cambio.
 
 ## Desarrollo
 
