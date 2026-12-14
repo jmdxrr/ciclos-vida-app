@@ -82,6 +82,22 @@ describe('compartir en redes: bloque completo en contenido útil', () => {
     }
   });
 
+  it('los hashtags conservan tildes y ñ (español correcto, no aplanado)', () => {
+    const expectHashtag = (slug, hashtag) => {
+      const html = read(`blog/${slug}.html`);
+      const line = html.match(/<p class="mt-1 text-xs font-medium text-amber-700">([^<]+)<\/p>/)?.[1];
+      expect(line, slug).toContain(hashtag);
+    };
+    expectHashtag('numeros-de-la-suerte-y-ciclos-lo-que-debes-saber', '#NúmerosDeLaSuerte');
+    expectHashtag('el-cumpleanos-tu-ano-nuevo-personal', '#Cumpleaños');
+    expectHashtag('propositos-de-ano-nuevo-que-si-se-cumplen-con-ciclos', '#PropósitosDeAñoNuevo');
+    expectHashtag('horoscopo-vs-ciclos-de-la-vida-cual-es-la-diferencia', '#Horóscopo');
+    // El copy de WhatsApp viaja codificado pero decodifica con las tildes
+    const suerte = read('blog/numeros-de-la-suerte-y-ciclos-lo-que-debes-saber.html');
+    const decoded = decodeURIComponent(suerte.match(/https:\/\/wa\.me\/\?text=([^"]+)"/)[1]);
+    expect(decoded).toContain('#NúmerosDeLaSuerte');
+  });
+
   it('las páginas SEO tienen copy y hashtags propios en el bloque', () => {
     const seo = read('ciclos-dinero-prosperidad-abundancia.html');
     const hashtagLine = seo.match(/<p class="mt-1 text-xs font-medium text-amber-700">([^<]+)<\/p>/);

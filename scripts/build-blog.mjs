@@ -42,12 +42,16 @@ const SHARE_LINK_CLASSES =
 
 // ----- Compartir: copy resumen + hashtags virales -----
 
+// Hashtags en español correcto: CON tildes y ñ (solo se quitan espacios y
+// signos), PascalCase por palabra.
 function toHashtag(keyword) {
-  const clean = keyword
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9]/g, '');
-  return `#${clean.charAt(0).toUpperCase()}${clean.slice(1)}`;
+  const pascal = keyword
+    .split(/\s+/)
+    .map((word) => word.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ]/g, ''))
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('');
+  return `#${pascal}`;
 }
 
 function hashtagsFor(article) {
@@ -299,7 +303,7 @@ ${JSON.stringify(jsonLd, null, 2)}
         heading: 'Comparte el blog',
         title: 'Blog de Ciclos de la Vida',
         summary: 'Guías prácticas para usar tu ciclo anual de 7 períodos de 52 días en dinero, amor, salud, trabajo y decisiones importantes.',
-        hashtags: ['#CiclosDeLaVida', '#Prosperidad', '#Exito'],
+        hashtags: ['#CiclosDeLaVida', '#Prosperidad', '#Éxito'],
         url: `${SITE}/blog`,
       })}
     </main>
