@@ -216,6 +216,9 @@ describe('regla: maquinaria de CI y release en GitHub', () => {
     expect(ci).toContain('npm run typecheck');
     expect(ci).toContain('npm run build');
     expect(ci).toMatch(/branches:\s*\[main\]/);
+    // Regresión: un `if:` sin comillar con ": " dentro rompe el parseo YAML
+    // (arranque fallido del workflow). Debe ir citado.
+    expect(ci).toContain('if: "!startsWith(');
   });
 
   it('ningún workflow despliega el Worker: el deploy del Worker es siempre manual', () => {
