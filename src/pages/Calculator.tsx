@@ -57,14 +57,16 @@ export function Calculator() {
             aria-hidden="true"
             className="hidden"
           />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-            <Field
-              label="Nombre (opcional)"
-              placeholder="Tu nombre o el de la persona"
-              maxLength={80}
-              value={subjectName}
-              onChange={(e) => setSubjectName(e.target.value)}
-            />
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Field
+                label="Nombre (opcional)"
+                placeholder="Nombre"
+                maxLength={80}
+                value={subjectName}
+                onChange={(e) => setSubjectName(e.target.value)}
+              />
+            </div>
             <DateSelect
               day={birthDay}
               month={birthMonth}

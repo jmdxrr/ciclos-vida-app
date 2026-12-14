@@ -1,5 +1,6 @@
 // Selector compacto de día + mes, tipo input de fecha nativo:
 // anchos fijos y ajustados al contenido (nada se estira de lado a lado).
+// Diseñado para caber en UNA fila junto al campo de nombre, también en móvil.
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -29,7 +30,7 @@ export function DateSelect({
       value={day}
       onChange={(event) => onDayChange(event.target.value)}
       aria-label="Día"
-      className={`${BASE_SELECT_CLASSES} w-14`}
+      className={`${BASE_SELECT_CLASSES} w-12`}
     >
       <option value="">Día</option>
       {Array.from({ length: 31 }, (_, index) => index + 1).map((value) => (
@@ -44,7 +45,7 @@ export function DateSelect({
       value={month}
       onChange={(event) => onMonthChange(event.target.value)}
       aria-label="Mes"
-      className={`${BASE_SELECT_CLASSES} w-32`}
+      className={`${BASE_SELECT_CLASSES} w-28`}
     >
       <option value="">Mes</option>
       {MONTHS.map((name, index) => (
@@ -55,17 +56,17 @@ export function DateSelect({
     </select>
   );
 
-  const selects = (
-    <div className="flex w-fit items-center gap-2">
-      {daySelect}
-      {monthSelect}
-    </div>
-  );
-
-  if (!showLabels) return selects;
+  if (!showLabels) {
+    return (
+      <div className="flex w-fit items-center gap-1.5">
+        {daySelect}
+        {monthSelect}
+      </div>
+    );
+  }
 
   return (
-    <div className="flex w-fit items-end gap-3">
+    <div className="flex w-fit items-end gap-2">
       <label className="block">
         <span className="block text-xs font-medium text-slate-600">Día</span>
         <div className="mt-1">{daySelect}</div>

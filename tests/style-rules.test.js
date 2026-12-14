@@ -172,13 +172,20 @@ describe('regla: headers que envuelven en móvil', () => {
 });
 
 describe('regla: selectores de fecha compactos (anchos fijos, nada estirado)', () => {
-  it('DateSelect usa anchos fijos w-14/w-32 y w-fit (mes nunca a todo el ancho)', () => {
+  it('DateSelect usa anchos fijos w-12/w-28 y w-fit (mes nunca a todo el ancho)', () => {
     const dateSelect = readComponent('DateSelect.tsx');
-    expect(dateSelect).toMatch(/w-14/);
-    expect(dateSelect).toMatch(/w-32/);
-    expect(dateSelect).toMatch(/flex w-fit items-center gap-2/);
+    expect(dateSelect).toMatch(/w-12/);
+    expect(dateSelect).toMatch(/w-28/);
+    expect(dateSelect).toMatch(/flex w-fit items-center gap-1\.5/);
     expect(dateSelect).not.toMatch(/w-full/);
     expect(dateSelect).not.toMatch(/minmax\(0,1fr\)/);
+  });
+  it('Calculadora: nombre + día + mes caben en UNA sola fila (flex, sin grid-cols)', () => {
+    const calculator = readFileSync(join(SRC, 'pages', 'Calculator.tsx'), 'utf8');
+    const row = calculator.match(/<div className="flex items-end gap-2">[\s\S]*?<\/div>/);
+    expect(row).not.toBeNull();
+    expect(calculator).toMatch(/min-w-0 flex-1/);
+    expect(calculator).not.toMatch(/grid-cols-\[minmax\(0,1fr\)_auto\]/);
   });
   it('Calculadora y Simulador usan DateSelect (sin selects anchos a mano)', () => {
     for (const page of ['Calculator.tsx', 'Simulator.tsx']) {

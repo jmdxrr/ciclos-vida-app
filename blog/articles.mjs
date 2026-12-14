@@ -4,9 +4,9 @@
 // de dinero, amor, salud, trabajo, horóscopo, suerte y decisiones.
 
 export const AUTHOR = {
-  name: 'José Rosales',
-  role: 'Divulgador del sistema de ciclos',
-  bio: 'Estudioso y divulgador del sistema de ciclos de la vida de H. Spencer Lewis. Acompaña a personas y familias a planear su año usando los 7 períodos de 52 días del ciclo personal.',
+  name: 'Pensator',
+  role: 'Aprendiz permanente',
+  bio: 'Aprendiz permanente, estudioso de los ciclos de la vida y los ritmos cósmicos.',
   avatar: '/avatars/jose-rosales.jpg',
 };
 

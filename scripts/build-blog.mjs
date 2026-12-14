@@ -49,7 +49,7 @@ const FOOTER = `
 
 const AUTHOR_CARD = `
   <aside class="mt-10 flex min-w-0 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-    <img src="${AUTHOR.avatar}" alt="Foto de ${AUTHOR.name}" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-amber-200" />
+    <img src="${AUTHOR.avatar}" alt="Avatar de ${AUTHOR.name}" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-amber-200" />
     <div class="min-w-0">
       <p class="text-sm font-semibold text-slate-900">${AUTHOR.name}</p>
       <p class="text-xs font-medium text-amber-700">${AUTHOR.role}</p>
@@ -204,12 +204,12 @@ function indexHtml() {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blog de Ciclos de la Vida | Dinero, amor, salud y decisiones en el momento correcto</title>
-    <meta name="description" content="Diez guías prácticas del sistema de ciclos de la vida: atraer dinero y prosperidad, amor y pareja, salud, empleo, inversiones, horóscopo, suerte, cumpleaños, contratos y propósitos de año nuevo. Por José Rosales." />
+    <meta name="description" content="Diez guías prácticas del sistema de ciclos de la vida: atraer dinero y prosperidad, amor y pareja, salud, empleo, inversiones, horóscopo, suerte, cumpleaños, contratos y propósitos de año nuevo. Por ${AUTHOR.name}." />
     <link rel="canonical" href="${SITE}/blog" />
     ${FAVICON}
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Blog de Ciclos de la Vida | Dinero, amor, salud y decisiones en el momento correcto" />
-    <meta property="og:description" content="Diez guías prácticas del sistema de ciclos de la vida, por José Rosales." />
+    <meta property="og:description" content="Diez guías prácticas del sistema de ciclos de la vida, por ${AUTHOR.name}." />
     <meta property="og:url" content="${SITE}/blog" />
     <meta property="og:locale" content="es_CO" />
     <link rel="stylesheet" href="/src/blog.css" />

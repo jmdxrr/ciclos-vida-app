@@ -32,10 +32,19 @@ describe('fuente de contenido del blog', () => {
     }
   });
 
-  it('el autor es José Rosales con avatar publicado', () => {
-    expect(AUTHOR.name).toBe('José Rosales');
+  it('el autor es Pensator con avatar publicado y presentación exacta', () => {
+    expect(AUTHOR.name).toBe('Pensator');
+    expect(AUTHOR.bio).toBe(
+      'Aprendiz permanente, estudioso de los ciclos de la vida y los ritmos cósmicos.',
+    );
     expect(existsSync(join(ROOT, 'public', AUTHOR.avatar.replace(/^\//, '')))).toBe(true);
     expect(statSync(join(ROOT, 'public', AUTHOR.avatar.replace(/^\//, ''))).size).toBeLessThan(200_000);
+  });
+
+  it('cero restos del nombre real del autor en el blog servido', () => {
+    for (const file of ['blog.html', ...ARTICLES.map((article) => `blog/${article.slug}.html`)]) {
+      expect(read(file), file).not.toMatch(/Jos[eé] Rosales/);
+    }
   });
 });
 
