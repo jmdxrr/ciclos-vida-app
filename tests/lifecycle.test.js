@@ -132,6 +132,36 @@ describe('regla: registro validado (nombre >= 2, rol jamás admin por API)', () 
   });
 });
 
+describe('regla: cambio de contraseña autenticado', () => {
+  it('el worker valida contraseña actual (401), exige nueva >= 8 y rota el salt', () => {
+    const worker = readFileSync(join(ROOT, 'worker', 'src', 'index.js'), 'utf8');
+    expect(worker).toMatch(/\/api\/auth\/password/);
+    expect(worker).toMatch(/La contraseña actual no es correcta/);
+    expect(worker).toMatch(/al menos 8 caracteres/);
+    expect(worker).toMatch(/const newSalt = randomHex\(16\)/);
+    // Las demás sesiones mueren al cambiar la contraseña
+    expect(worker).toMatch(/DELETE FROM sessions WHERE user_id = \? AND id != \?/);
+  });
+
+  it('mis cálculos ofrece el formulario de cambio de contraseña', () => {
+    const myReports = readFileSync(join(ROOT, 'src', 'pages', 'MyReports.tsx'), 'utf8');
+    expect(myReports).toMatch(/changePassword/);
+    expect(myReports).toMatch(/current-password/);
+    expect(myReports).toMatch(/new-password/);
+  });
+});
+
+describe('regla: botoncito mínimo de acceso admin en el footer', () => {
+  it('existe, es discreto y no se muestra a usuarios normales', () => {
+    const layout = readFileSync(join(ROOT, 'src', 'components', 'Layout.tsx'), 'utf8');
+    expect(layout).toMatch(/FooterAdminLink/);
+    // Admin logueado → /admin; visitante → login con next=/admin; usuario normal → nada
+    expect(layout).toMatch(/to="\/admin"/);
+    expect(layout).toMatch(/\/login\?next=\/admin/);
+    expect(layout).toMatch(/user && user\.role !== 'admin'/);
+  });
+});
+
 describe('regla: panel admin solo para admin, verificado en la base', () => {
   it('rutas admin requieren role=admin desde la DB en cada petición', () => {
     const worker = readFileSync(join(ROOT, 'worker', 'src', 'index.js'), 'utf8');

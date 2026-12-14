@@ -90,6 +90,12 @@ export const api = {
   acceptDisclaimer() {
     return request<{ ok: boolean }>('/api/auth/disclaimer', { method: 'POST' });
   },
+  changePassword(body: { current_password: string; new_password: string }) {
+    return request<{ ok: boolean }>('/api/auth/password', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
   deleteAccount() {
     return request<{ ok: boolean }>('/api/auth/account', { method: 'DELETE' });
   },

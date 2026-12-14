@@ -542,6 +542,48 @@ async function handleExport(request, env) {
   });
 }
 
+// ----- Cambio de contraseña (autenticado) -----
+
+async function handleChangePassword(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'No autenticado.' }, 401);
+  const body = await readJsonBody(request);
+  if (typeof body.website === 'string' && body.website.trim() !== '') {
+    return json({ ok: true });
+  }
+  const currentPassword = typeof body.current_password === 'string' ? body.current_password : '';
+  const newPassword = typeof body.new_password === 'string' ? body.new_password : '';
+  if (newPassword.length < 8 || newPassword.length > 128) {
+    return json({ error: 'La nueva contraseña debe tener al menos 8 caracteres.' }, 400);
+  }
+  const row = await env.DB.prepare(
+    'SELECT password_hash, salt FROM users WHERE id = ?',
+  )
+    .bind(user.id)
+    .first();
+  const currentHash = await hashPassword(currentPassword, row.salt);
+  if (currentHash !== row.password_hash) {
+    return json({ error: 'La contraseña actual no es correcta.' }, 401);
+  }
+  const newSalt = randomHex(16);
+  const newHash = await hashPassword(newPassword, newSalt);
+  await env.DB.prepare(
+    'UPDATE users SET password_hash = ?, salt = ?, updated_at = ? WHERE id = ?',
+  )
+    .bind(newHash, newSalt, new Date().toISOString(), user.id)
+    .run();
+  // Las demás sesiones mueren; la actual sigue viva.
+  const cookies = parseCookies(request.headers.get('cookie'));
+  const token = cookies.session;
+  const payload = token ? await verifySessionToken(env.JWT_SECRET ?? '', token) : null;
+  if (payload?.sid) {
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?')
+      .bind(user.id, payload.sid)
+      .run();
+  }
+  return json({ ok: true });
+}
+
 // ----- Panel de administración (solo role=admin, verificado en la base) -----
 
 async function handleAdminStats(request, env) {
@@ -698,6 +740,9 @@ export default {
       }
       if (request.method === 'POST' && path === '/api/auth/disclaimer') {
         return withCors(await handleAcceptDisclaimer(request, env), extraHeaders);
+      }
+      if (request.method === 'POST' && path === '/api/auth/password') {
+        return withCors(await handleChangePassword(request, env), extraHeaders);
       }
       if (request.method === 'DELETE' && path === '/api/auth/account') {
         return withCors(await handleDeleteAccount(request, env), extraHeaders);

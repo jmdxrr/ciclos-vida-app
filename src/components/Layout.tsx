@@ -54,6 +54,24 @@ function HeaderAuthButtons() {
   );
 }
 
+function FooterAdminLink() {
+  const { user, loading } = useAuth();
+  if (loading || (user && user.role !== 'admin')) return null;
+  // Botoncito mínimo de acceso admin: admins entran al panel; visitantes van al login.
+  if (user) {
+    return (
+      <Link to="/admin" className="text-xs text-slate-400 underline hover:text-slate-600">
+        admin
+      </Link>
+    );
+  }
+  return (
+    <Link to="/login?next=/admin" className="text-xs text-slate-400 underline hover:text-slate-600">
+      admin
+    </Link>
+  );
+}
+
 interface LayoutProps {
   children: ReactNode;
 }
@@ -89,7 +107,8 @@ export function Layout({ children }: LayoutProps) {
       <footer className="border-t border-slate-200 bg-white/60 py-6">
         <p className="mx-auto max-w-6xl px-4 text-center text-xs text-slate-500">
           Ciclos de la Vida · Basado en la obra «El Dominio del Destino con los Ciclos de la Vida»
-          de H. Spencer Lewis · <Link to="/" className="underline hover:text-slate-700">ciclos.rosales.top</Link>
+          de H. Spencer Lewis · <Link to="/" className="underline hover:text-slate-700">ciclos.rosales.top</Link>{' '}
+          · <FooterAdminLink />
         </p>
       </footer>
     </div>

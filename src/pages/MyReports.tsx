@@ -14,6 +14,8 @@ export function MyReports() {
   const [notice, setNotice] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
 
   useEffect(() => {
     const loadReports = api
@@ -80,6 +82,23 @@ export function MyReports() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo eliminar la cuenta.');
       setDeleting(false);
+    }
+  }
+
+  async function handleChangePassword(event: React.FormEvent) {
+    event.preventDefault();
+    setNotice(null);
+    if (newPassword.length < 8) {
+      setError('La nueva contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    try {
+      await api.changePassword({ current_password: currentPassword, new_password: newPassword });
+      setCurrentPassword('');
+      setNewPassword('');
+      setNotice('Contraseña actualizada. Tus otras sesiones fueron cerradas.');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo cambiar la contraseña.');
     }
   }
 
@@ -208,7 +227,36 @@ export function MyReports() {
         <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           Mi cuenta
         </h2>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <form onSubmit={handleChangePassword} className="mt-3 space-y-3" noValidate>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="block min-w-0">
+              <span className="text-xs font-medium text-slate-600">Contraseña actual</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/40"
+              />
+            </label>
+            <label className="block min-w-0">
+              <span className="text-xs font-medium text-slate-600">
+                Contraseña nueva <span className="text-slate-400">(mínimo 8)</span>
+              </span>
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/40"
+              />
+            </label>
+          </div>
+          <Button type="submit" variant="ghost" className="text-xs">
+            Cambiar contraseña
+          </Button>
+        </form>
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
           <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
             Puedes eliminar tu cuenta cuando quieras: se borran tu correo, tu sesión y tu
             asociación con los cálculos. Tus ciclos y simulaciones siguen accesibles por sus
