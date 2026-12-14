@@ -297,18 +297,28 @@ Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
 
 ### Flujo de trabajo (rama → PR → CI → merge)
 
-1. Rama descriptiva por cambio (`feat/...`, `fix/...`, `ci/...`).
-2. Push de la rama → abrir PR → **CI verde en GitHub** (no basta el verde
-   local).
-3. Merge conservando los commits convencionales (merge commit o squash con
-   título convencional: el bot lee los mensajes).
-4. El bot de release (release-please) abre un PR `chore(main): release X.Y.Z`
+1. **`git checkout main && git pull` ANTES de cortar la rama** — una rama cortada
+   de un main local desactualizado produce un PR `mergeable: false` y CI no
+   arranca (GitHub no puede crear el merge ref). Si ya pasó: rebase de la rama
+   contra main actualizado y push con `--force-with-lease` (solo ramas propias).
+2. Rama descriptiva por cambio (`feat/...`, `fix/...`, `ci/...`).
+3. Push de la rama → abrir PR → **CI verde en GitHub** (no basta el verde
+   local). Antes de fusionar: verificar `mergeable: true` y los checks del PR.
+4. Merge conservando los commits convencionales:
+   - **merge commit** cuando hay varios commits convencionales que conviene
+     preservar (el bot lee los mensajes individuales);
+   - **squash** para PRs de un commit — el título del squash debe seguir
+     siendo convencional (p. ej. `docs: ... (#N)`), porque pasa a ser el
+     mensaje que el bot evalúa.
+5. El bot de release (release-please) abre un PR `chore(main): release X.Y.Z`
    con changelog; al fusionarlo: tag + GitHub Release + bump de
    `package.json`/lock/manifest.
-5. Tras el release: `git pull`; el front ya lo publicó Cloudflare Pages con
+6. Tras el release: `git pull`; el front ya lo publicó Cloudflare Pages con
    el push; el Worker SOLO si el cambio lo tocó (manual).
-6. Si el bot no publica tras un merge: mirar la pestaña Actions ANTES de
+7. Si el bot no publica tras un merge: mirar la pestaña Actions ANTES de
    hacer nada manual. Nunca duplicar: el push del bot no sería fast-forward.
+   Un `docs:`/`chore:` no genera release: "No user facing commits found"
+   en el log del bot es el diseño.
 
 ### Workflows (plantillas probadas)
 
