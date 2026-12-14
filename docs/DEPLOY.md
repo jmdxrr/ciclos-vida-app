@@ -62,7 +62,20 @@ Opción B (manual): `npm run build && npx wrangler pages deploy dist --project-n
 3. Alternativa sin ruta: en Pages, crear `_routes.json` o Functions que proxyeen `/api/*` al
    Worker (la ruta del Worker es la opción preferida de este proyecto).
 
-## 6. Ritual de verificación en producción (siempre, con cache-buster)
+## 6. CI y versionado en GitHub
+
+- **CI**: cada push a `main` y cada PR corre `npm ci` + `npm test` + `tsc --noEmit`
+  + `npm run build` (`.github/workflows/ci.yml`). Ningún workflow despliega el Worker.
+- **Release bot**: release-please v4 con `release-type: node` parte de los commits
+  convencionales y abre un PR de release (`chore(main): release X.Y.Z` con changelog).
+  Al fusionarlo: tag, GitHub Release y bump de `package.json`/lock/manifest.
+  La cadena `[skip ci]` solo aparece en commits del bot.
+- Flujo: rama feature → PR → CI verde → merge → Cloudflare Pages publica el front;
+  el Worker, solo si el cambio lo tocó, con `cd worker && npx wrangler deploy`.
+- Si el bot no abre el PR de release tras un merge, verificar la pestaña Actions
+  antes de hacer nada manual.
+
+## 7. Ritual de verificación en producción (siempre, con cache-buster)
 
 ```bash
 # Caso feliz: cálculo anónimo

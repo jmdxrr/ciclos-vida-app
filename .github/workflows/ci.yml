@@ -1,0 +1,27 @@
+# CI: suite verde + typecheck + build en cada push a main y en cada PR.
+# El Worker NUNCA se despliega desde aquí (protocolo: siempre manual,
+# `cd worker && npx wrangler deploy`). El front lo publica Cloudflare Pages
+# con su integración Git al recibir el push de main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    # Los commits de release del bot no re-corren la suite.
+    if: "!startsWith(github.event.head_commit.message, 'chore(main): release')"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build

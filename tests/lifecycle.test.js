@@ -1,7 +1,7 @@
 // Pruebas del export .md de portabilidad (worker/src/export.js, función pura)
 // y de las reglas nuevas del protocolo (Ola 1: disclaimer, baja, export).
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildExportMarkdown } from '../worker/src/export.js';
@@ -205,5 +205,44 @@ describe('regla: correcciones de auditoría del worker', () => {
     const robots = readFileSync(join(ROOT, 'public', 'robots.txt'), 'utf8');
     expect(robots).toContain('Disallow: /admin');
     expect(robots).toContain('Disallow: /mis-reportes');
+  });
+});
+
+describe('regla: maquinaria de CI y release en GitHub', () => {
+  it('CI corre suite + typecheck + build en push a main y en PRs', () => {
+    const ci = readFileSync(join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+    expect(ci).toContain('npm ci');
+    expect(ci).toContain('npm test');
+    expect(ci).toContain('npm run typecheck');
+    expect(ci).toContain('npm run build');
+    expect(ci).toMatch(/branches:\s*\[main\]/);
+    // Regresión: un `if:` sin comillar con ": " dentro rompe el parseo YAML
+    // (arranque fallido del workflow). Debe ir citado.
+    expect(ci).toContain('if: "!startsWith(');
+  });
+
+  it('ningún workflow despliega el Worker: el deploy del Worker es siempre manual', () => {
+    const workflowsDir = join(ROOT, '.github', 'workflows');
+    const files = readdirSync(workflowsDir).filter((f) => f.endsWith('.yml'));
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      // Solo líneas ejecutables: los comentarios SÍ pueden explicarlo.
+      const body = readFileSync(join(workflowsDir, f), 'utf8')
+        .split('\n')
+        .filter((line) => !line.trim().startsWith('#'))
+        .join('\n');
+      expect(body, f).not.toMatch(/wrangler deploy/);
+      expect(body, f).not.toContain('wrangler-action');
+    }
+  });
+
+  it('el bot de release está configurado con versionado node desde 0.1.0', () => {
+    const wf = readFileSync(join(ROOT, '.github', 'workflows', 'release-please.yml'), 'utf8');
+    expect(wf).toContain('release-please-action@v4');
+    const config = JSON.parse(readFileSync(join(ROOT, 'release-please-config.json'), 'utf8'));
+    expect(config.packages['.']['release-type']).toBe('node');
+    const manifest = JSON.parse(readFileSync(join(ROOT, '.release-please-manifest.json'), 'utf8'));
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    expect(manifest['.']).toBe(pkg.version);
   });
 });
