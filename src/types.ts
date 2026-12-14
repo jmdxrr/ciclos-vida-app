@@ -77,4 +77,44 @@ export interface User {
   id: string;
   email: string;
   full_name: string | null;
+  role: 'user' | 'admin';
+  disclaimer_accepted_at: string | null;
+}
+
+export interface AdminStats {
+  users: number;
+  reports: number;
+  simulations: number;
+  sessions: number;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: 'user' | 'admin';
+  disclaimer_accepted_at: string | null;
+  created_at: string;
+  reports: number;
+  simulations: number;
+}
+
+export interface AdminReport {
+  id: string;
+  subject_name: string | null;
+  birth_day: number;
+  birth_month: number;
+  cycle_start_date: string;
+  cycle_end_date: string;
+  created_at: string;
+  user_email: string | null;
+}
+
+export interface AdminSimulation {
+  id: string;
+  sim_date: string;
+  created_at: string;
+  user_email: string | null;
+  people_count: number;
+  people_names: string[];
 }

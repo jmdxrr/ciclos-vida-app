@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL,
     salt TEXT NOT NULL,
     full_name TEXT,
+    role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user', 'admin')), -- rol normal NUNCA admin; superadmin solo por INSERT manual
+    disclaimer_accepted_at DATETIME NULL, -- el disclaimer se acepta DESPUÉS de registrarse, nunca bloquea
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

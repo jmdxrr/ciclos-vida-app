@@ -85,6 +85,10 @@ export function Register() {
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
+    if (fullName.trim().length === 1) {
+      setError('El nombre debe tener al menos 2 caracteres.');
+      return;
+    }
     if (password.length < 8) {
       setError('La contraseña debe tener al menos 8 caracteres.');
       return;

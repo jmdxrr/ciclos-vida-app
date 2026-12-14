@@ -1,4 +1,14 @@
-import type { Report, ReportSummary, Simulation, SimulationSummary, User } from '../types';
+import type {
+  AdminReport,
+  AdminSimulation,
+  AdminStats,
+  AdminUser,
+  Report,
+  ReportSummary,
+  Simulation,
+  SimulationSummary,
+  User,
+} from '../types';
 
 export class ApiError extends Error {
   status: number;
@@ -76,6 +86,48 @@ export const api = {
   },
   deleteSimulation(id: string) {
     return request<{ ok: boolean }>(`/api/me/simulations/${id}`, { method: 'DELETE' });
+  },
+  acceptDisclaimer() {
+    return request<{ ok: boolean }>('/api/auth/disclaimer', { method: 'POST' });
+  },
+  deleteAccount() {
+    return request<{ ok: boolean }>('/api/auth/account', { method: 'DELETE' });
+  },
+  async exportMarkdown() {
+    const response = await fetch('/api/me/export.md', { credentials: 'same-origin' });
+    if (!response.ok) {
+      throw new ApiError('No se pudo exportar tus datos.', response.status);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'mis-datos-ciclos.md';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  },
+  adminStats() {
+    return request<{ stats: AdminStats }>('/api/admin/stats');
+  },
+  adminUsers() {
+    return request<{ users: AdminUser[] }>('/api/admin/users');
+  },
+  adminReports() {
+    return request<{ reports: AdminReport[] }>('/api/admin/reports');
+  },
+  adminSimulations() {
+    return request<{ simulations: AdminSimulation[] }>('/api/admin/simulations');
+  },
+  adminDeleteUser(id: string) {
+    return request<{ ok: boolean }>(`/api/admin/users/${id}`, { method: 'DELETE' });
+  },
+  adminDeleteReport(id: string) {
+    return request<{ ok: boolean }>(`/api/admin/reports/${id}`, { method: 'DELETE' });
+  },
+  adminDeleteSimulation(id: string) {
+    return request<{ ok: boolean }>(`/api/admin/simulations/${id}`, { method: 'DELETE' });
   },
 };
 

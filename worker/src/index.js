@@ -4,6 +4,7 @@
 import { computeReportData, nextOccurrence, todayInBogota, validateBirthDate } from './engine.js';
 import { buildReportResponse } from './reports.js';
 import { buildSimulationResponse } from './simulations.js';
+import { buildExportMarkdown } from './export.js';
 import {
   anonCookie,
   clearSessionCookie,
@@ -100,12 +101,17 @@ async function currentUser(request, env) {
     .bind(payload.sid)
     .first();
   if (!session || session.user_id !== payload.uid) return null;
+  // El rol se verifica en la base en cada petición, nunca se confía en el token.
   const user = await env.DB.prepare(
-    'SELECT id, email, full_name FROM users WHERE id = ?',
+    'SELECT id, email, full_name, role, disclaimer_accepted_at FROM users WHERE id = ?',
   )
     .bind(payload.uid)
     .first();
   return user ?? null;
+}
+
+function requireAdmin(user) {
+  return user && user.role === 'admin';
 }
 
 async function startSession(env, userId) {
@@ -180,6 +186,9 @@ async function handleRegister(request, env) {
   }
   if (password.length < 8 || password.length > 128) {
     return json({ error: 'La contraseña debe tener al menos 8 caracteres.' }, 400);
+  }
+  if (fullName !== '' && fullName.length < 2) {
+    return json({ error: 'El nombre debe tener al menos 2 caracteres.' }, 400);
   }
   const ipHash = await hashIp(env.JWT_SECRET, clientIp(request));
   if ((await recentFailedAttempts(env, ipHash, 'register')) >= 5) {
@@ -466,7 +475,169 @@ async function handleDeleteSimulation(request, env, id) {
 async function handleMe(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'No autenticado.' }, 401);
-  return json({ user: { id: user.id, email: user.email, full_name: user.full_name } });
+  return json({
+    user: {
+      id: user.id,
+      email: user.email,
+      full_name: user.full_name,
+      role: user.role,
+      disclaimer_accepted_at: user.disclaimer_accepted_at,
+    },
+  });
+}
+
+// ----- Disclaimer: se acepta DESPUÉS del registro, jamás bloquea nada -----
+
+async function handleAcceptDisclaimer(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'No autenticado.' }, 401);
+  if (user.disclaimer_accepted_at) return json({ ok: true });
+  await env.DB.prepare(
+    'UPDATE users SET disclaimer_accepted_at = ?, updated_at = ? WHERE id = ?',
+  )
+    .bind(new Date().toISOString(), new Date().toISOString(), user.id)
+    .run();
+  return json({ ok: true });
+}
+
+// ----- Baja de cuenta: borra cuenta y privados; los recursos públicos
+// (reportes y simulaciones) se conservan desasociados (ON DELETE SET NULL) -----
+
+async function handleDeleteAccount(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'No autenticado.' }, 401);
+  await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id).run();
+  return json({ ok: true }, 200, { 'set-cookie': clearSessionCookie() });
+}
+
+// ----- Export .md de los recursos del usuario (portabilidad) -----
+
+async function handleExport(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'No autenticado.' }, 401);
+  const [reports, simulations] = await Promise.all([
+    env.DB.prepare(
+      'SELECT id, subject_name, birth_day, birth_month, cycle_start_date, cycle_end_date, periods_json, created_at FROM annual_cycle_reports WHERE user_id = ? ORDER BY created_at DESC',
+    )
+      .bind(user.id)
+      .all(),
+    env.DB.prepare(
+      'SELECT id, sim_date, people_json, created_at FROM cycle_simulations WHERE user_id = ? ORDER BY created_at DESC',
+    )
+      .bind(user.id)
+      .all(),
+  ]);
+  const markdown = buildExportMarkdown({
+    user,
+    reports: reports.results ?? [],
+    simulations: simulations.results ?? [],
+  });
+  return new Response(markdown, {
+    status: 200,
+    headers: {
+      'content-type': 'text/markdown; charset=utf-8',
+      'content-disposition': 'attachment; filename="mis-datos-ciclos.md"',
+      ...JSON_HEADERS,
+    },
+  });
+}
+
+// ----- Panel de administración (solo role=admin, verificado en la base) -----
+
+async function handleAdminStats(request, env) {
+  const user = await currentUser(request, env);
+  if (!requireAdmin(user)) return json({ error: 'No tienes permiso.' }, 403);
+  const row = await env.DB.prepare(
+    `SELECT
+       (SELECT COUNT(*) FROM users) AS users,
+       (SELECT COUNT(*) FROM annual_cycle_reports) AS reports,
+       (SELECT COUNT(*) FROM cycle_simulations) AS simulations,
+       (SELECT COUNT(*) FROM sessions) AS sessions`,
+  ).first();
+  return json({ stats: row });
+}
+
+async function handleAdminUsers(request, env) {
+  const user = await currentUser(request, env);
+  if (!requireAdmin(user)) return json({ error: 'No tienes permiso.' }, 403);
+  const rows = await env.DB.prepare(
+    `SELECT u.id, u.email, u.full_name, u.role, u.disclaimer_accepted_at, u.created_at,
+            (SELECT COUNT(*) FROM annual_cycle_reports r WHERE r.user_id = u.id) AS reports,
+            (SELECT COUNT(*) FROM cycle_simulations s WHERE s.user_id = u.id) AS simulations
+       FROM users u ORDER BY u.created_at DESC`,
+  ).all();
+  return json({ users: rows.results ?? [] });
+}
+
+async function handleAdminDeleteUser(request, env, id) {
+  const admin = await currentUser(request, env);
+  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  if (!UUID_RE.test(id)) return json({ error: 'Usuario no encontrado.' }, 404);
+  if (id === admin.id) {
+    return json({ error: 'No puedes eliminar tu propia cuenta desde el panel.' }, 400);
+  }
+  const row = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(id).first();
+  if (!row) return json({ error: 'Usuario no encontrado.' }, 404);
+  await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(id).run();
+  return json({ ok: true });
+}
+
+async function handleAdminReports(request, env) {
+  const admin = await currentUser(request, env);
+  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  const rows = await env.DB.prepare(
+    `SELECT r.id, r.subject_name, r.birth_day, r.birth_month, r.cycle_start_date, r.cycle_end_date, r.created_at,
+            u.email AS user_email
+       FROM annual_cycle_reports r LEFT JOIN users u ON u.id = r.user_id
+       ORDER BY r.created_at DESC LIMIT 100`,
+  ).all();
+  return json({ reports: rows.results ?? [] });
+}
+
+async function handleAdminSimulations(request, env) {
+  const admin = await currentUser(request, env);
+  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  const rows = await env.DB.prepare(
+    `SELECT s.id, s.sim_date, s.people_json, s.created_at, u.email AS user_email
+       FROM cycle_simulations s LEFT JOIN users u ON u.id = s.user_id
+       ORDER BY s.created_at DESC LIMIT 100`,
+  ).all();
+  const simulations = (rows.results ?? []).map((row) => {
+    const people = JSON.parse(row.people_json);
+    return {
+      id: row.id,
+      sim_date: row.sim_date,
+      created_at: row.created_at,
+      user_email: row.user_email,
+      people_count: people.length,
+      people_names: people.map((person) => person.name).filter(Boolean),
+    };
+  });
+  return json({ simulations });
+}
+
+async function handleAdminDeleteReport(request, env, id) {
+  const admin = await currentUser(request, env);
+  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  if (!UUID_RE.test(id)) return json({ error: 'Reporte no encontrado.' }, 404);
+  const row = await env.DB.prepare('SELECT id FROM annual_cycle_reports WHERE id = ?')
+    .bind(id)
+    .first();
+  if (!row) return json({ error: 'Reporte no encontrado.' }, 404);
+  await env.DB.prepare('DELETE FROM annual_cycle_reports WHERE id = ?').bind(id).run();
+  return json({ ok: true });
+}
+
+async function handleAdminDeleteSimulation(request, env, id) {
+  const admin = await currentUser(request, env);
+  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  if (!UUID_RE.test(id)) return json({ error: 'Simulación no encontrada.' }, 404);
+  const row = await env.DB.prepare('SELECT id FROM cycle_simulations WHERE id = ?')
+    .bind(id)
+    .first();
+  if (!row) return json({ error: 'Simulación no encontrada.' }, 404);
+  await env.DB.prepare('DELETE FROM cycle_simulations WHERE id = ?').bind(id).run();
+  return json({ ok: true });
 }
 
 async function handleMySimulations(request, env) {
@@ -524,6 +695,39 @@ export default {
       }
       if (request.method === 'GET' && path === '/api/auth/me') {
         return withCors(await handleMe(request, env), extraHeaders);
+      }
+      if (request.method === 'POST' && path === '/api/auth/disclaimer') {
+        return withCors(await handleAcceptDisclaimer(request, env), extraHeaders);
+      }
+      if (request.method === 'DELETE' && path === '/api/auth/account') {
+        return withCors(await handleDeleteAccount(request, env), extraHeaders);
+      }
+      if (request.method === 'GET' && path === '/api/me/export.md') {
+        return withCors(await handleExport(request, env), extraHeaders);
+      }
+      if (request.method === 'GET' && path === '/api/admin/stats') {
+        return withCors(await handleAdminStats(request, env), extraHeaders);
+      }
+      if (request.method === 'GET' && path === '/api/admin/users') {
+        return withCors(await handleAdminUsers(request, env), extraHeaders);
+      }
+      if (request.method === 'GET' && path === '/api/admin/reports') {
+        return withCors(await handleAdminReports(request, env), extraHeaders);
+      }
+      if (request.method === 'GET' && path === '/api/admin/simulations') {
+        return withCors(await handleAdminSimulations(request, env), extraHeaders);
+      }
+      const adminUserMatch = path.match(/^\/api\/admin\/users\/([^/]+)$/);
+      if (request.method === 'DELETE' && adminUserMatch) {
+        return withCors(await handleAdminDeleteUser(request, env, adminUserMatch[1]), extraHeaders);
+      }
+      const adminReportMatch = path.match(/^\/api\/admin\/reports\/([^/]+)$/);
+      if (request.method === 'DELETE' && adminReportMatch) {
+        return withCors(await handleAdminDeleteReport(request, env, adminReportMatch[1]), extraHeaders);
+      }
+      const adminSimulationMatch = path.match(/^\/api\/admin\/simulations\/([^/]+)$/);
+      if (request.method === 'DELETE' && adminSimulationMatch) {
+        return withCors(await handleAdminDeleteSimulation(request, env, adminSimulationMatch[1]), extraHeaders);
       }
       if (request.method === 'POST' && path === '/api/reports') {
         return withCors(await handleCreateReport(request, env), extraHeaders);

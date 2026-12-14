@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { ReportSummary, SimulationSummary } from '../types';
 import { api, ApiError, formatBirthDate, formatIsoDate } from '../lib/api';
+import { useAuth } from '../auth';
 import { Alert, Button, Card } from '../components/ui';
 
 export function MyReports() {
   const navigate = useNavigate();
+  const { refresh } = useAuth();
   const [reports, setReports] = useState<ReportSummary[] | null>(null);
   const [simulations, setSimulations] = useState<SimulationSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const loadReports = api
@@ -49,6 +54,35 @@ export function MyReports() {
     }
   }
 
+  async function handleExport() {
+    setExporting(true);
+    setNotice(null);
+    try {
+      await api.exportMarkdown();
+      setNotice('Tus datos se descargaron como mis-datos-ciclos.md.');
+    } catch {
+      setError('No se pudo exportar tus datos. Inténtalo de nuevo.');
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    const confirmation = window.prompt(
+      'Baja de cuenta.\n\nSe eliminarán tu cuenta, tu correo y tu sesión. Tus ciclos y simulaciones calculados permanecen accesibles por sus enlaces, desasociados de tu correo.\n\nEscribe ELIMINAR para confirmar:',
+    );
+    if (confirmation !== 'ELIMINAR') return;
+    setDeleting(true);
+    try {
+      await api.deleteAccount();
+      await refresh();
+      navigate('/');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo eliminar la cuenta.');
+      setDeleting(false);
+    }
+  }
+
   const empty = reports !== null && simulations !== null && reports.length === 0 && simulations.length === 0;
 
   return (
@@ -64,9 +98,18 @@ export function MyReports() {
           <Button variant="ghost" onClick={() => navigate('/simulador')}>
             Nueva simulación
           </Button>
+          <Button variant="ghost" onClick={() => void handleExport()} disabled={exporting}>
+            {exporting ? 'Exportando…' : 'Descargar mis datos (.md)'}
+          </Button>
           <Button onClick={() => navigate('/')}>Calcular ciclo</Button>
         </div>
       </div>
+
+      {notice ? (
+        <div className="mt-4">
+          <Alert tone="info">{notice}</Alert>
+        </div>
+      ) : null}
 
       {error ? (
         <div className="mt-4">
@@ -160,6 +203,22 @@ export function MyReports() {
           ) : null}
         </>
       )}
+
+      <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Mi cuenta
+        </h2>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
+            Puedes eliminar tu cuenta cuando quieras: se borran tu correo, tu sesión y tu
+            asociación con los cálculos. Tus ciclos y simulaciones siguen accesibles por sus
+            enlaces, sin datos personales.
+          </p>
+          <Button variant="danger" onClick={() => void handleDeleteAccount()} disabled={deleting}>
+            {deleting ? 'Eliminando…' : 'Eliminar mi cuenta'}
+          </Button>
+        </div>
+      </section>
     </div>
   );
 }

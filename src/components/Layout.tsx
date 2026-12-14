@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAuth } from '../auth';
+import { DisclaimerBanner } from './DisclaimerBanner';
 
 export function Logo() {
   return (
@@ -23,6 +24,11 @@ function HeaderAuthButtons() {
         <Link to="/mis-reportes" className="text-xs text-slate-600 hover:text-slate-900">
           Mis reportes
         </Link>
+        {user.role === 'admin' ? (
+          <Link to="/admin" className="text-xs font-semibold text-amber-700 hover:text-amber-800">
+            Admin
+          </Link>
+        ) : null}
         <button
           type="button"
           onClick={() => void signOut()}
@@ -78,6 +84,7 @@ export function Layout({ children }: LayoutProps) {
           </nav>
         </div>
       </header>
+      <DisclaimerBanner />
       <main className="flex-1">{children}</main>
       <footer className="border-t border-slate-200 bg-white/60 py-6">
         <p className="mx-auto max-w-6xl px-4 text-center text-xs text-slate-500">
