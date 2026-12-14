@@ -17,6 +17,15 @@ de H. Spencer Lewis.
 - **Reportes**: se persisten en D1 aunque el usuario sea anónimo (cookie `anon_id`);
   al registrarse/iniciar sesión se vinculan automáticamente a su cuenta.
 - **PDF**: generado en el navegador (jsPDF), sin consumo de CPU en el Worker.
+- **Simulador**: hasta 10 personas con fecha de nacimiento + fecha de simulación,
+  resultado visual con el ciclo de cada persona (`/simulador`).
+- **Blog**: `/blog` con 10 artículos SEO sobre los ciclos (fuente única
+  `blog/articles.mjs`, se regenera con `node scripts/build-blog.mjs`).
+- **Cuentas**: cambio de contraseña, export `.md` de los recursos propios
+  (`/api/me/export.md`) y baja que borra cuenta y privados conservando los públicos.
+- **Panel admin** (`/admin`, solo `role=admin`): estadísticas y gestión de usuarios,
+  reportes y simulaciones. Acceso discreto desde el footer del propio admin.
+- **PWA**: instalable en Android/Android Go, manifest y service worker propios.
 
 ## Ciclos de despliegue separados (innegociable)
 

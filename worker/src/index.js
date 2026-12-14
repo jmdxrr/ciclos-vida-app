@@ -14,6 +14,7 @@ import {
   parseCookies,
   randomHex,
   sessionCookie,
+  timingSafeEqual,
   verifySessionToken,
 } from './auth.js';
 
@@ -114,10 +115,23 @@ function requireAdmin(user) {
   return user && user.role === 'admin';
 }
 
+// Guard de las rutas admin: 401 sin sesión, 403 con sesión pero sin rol.
+// Devuelve la Response de rechazo o null si pasa.
+function adminGuard(user) {
+  if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);
+  if (!requireAdmin(user)) return json({ error: 'No tienes permiso.' }, 403);
+  return null;
+}
+
 async function startSession(env, userId) {
   const sid = crypto.randomUUID();
   const expiresMs = Date.now() + SESSION_TTL_SECONDS * 1000;
   const expiresAt = new Date(expiresMs).toISOString();
+  // Limpieza oportunista de sesiones expiradas (expires_at es ISO 8601 con T/Z,
+  // por eso se compara con julianday y no con datetime('now')).
+  await env.DB.prepare(
+    "DELETE FROM sessions WHERE julianday(expires_at) < julianday('now')",
+  ).run();
   await env.DB.prepare(
     'INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)',
   )
@@ -237,7 +251,10 @@ async function handleLogin(request, env) {
     .bind(email)
     .first();
   const passwordHash = user ? await hashPassword(password, user.salt) : null;
-  if (!user || passwordHash !== user.password_hash) {
+  if (
+    !user ||
+    !timingSafeEqual(passwordHash ?? '0'.repeat(64), user.password_hash)
+  ) {
     await recordAttempt(env, ipHash, 'login', false);
     return json({ error: 'Correo o contraseña incorrectos.' }, 401);
   }
@@ -535,9 +552,9 @@ async function handleExport(request, env) {
   return new Response(markdown, {
     status: 200,
     headers: {
+      ...JSON_HEADERS,
       'content-type': 'text/markdown; charset=utf-8',
       'content-disposition': 'attachment; filename="mis-datos-ciclos.md"',
-      ...JSON_HEADERS,
     },
   });
 }
@@ -588,7 +605,8 @@ async function handleChangePassword(request, env) {
 
 async function handleAdminStats(request, env) {
   const user = await currentUser(request, env);
-  if (!requireAdmin(user)) return json({ error: 'No tienes permiso.' }, 403);
+  const denied = adminGuard(user);
+  if (denied) return denied;
   const row = await env.DB.prepare(
     `SELECT
        (SELECT COUNT(*) FROM users) AS users,
@@ -601,7 +619,8 @@ async function handleAdminStats(request, env) {
 
 async function handleAdminUsers(request, env) {
   const user = await currentUser(request, env);
-  if (!requireAdmin(user)) return json({ error: 'No tienes permiso.' }, 403);
+  const denied = adminGuard(user);
+  if (denied) return denied;
   const rows = await env.DB.prepare(
     `SELECT u.id, u.email, u.full_name, u.role, u.disclaimer_accepted_at, u.created_at,
             (SELECT COUNT(*) FROM annual_cycle_reports r WHERE r.user_id = u.id) AS reports,
@@ -613,7 +632,8 @@ async function handleAdminUsers(request, env) {
 
 async function handleAdminDeleteUser(request, env, id) {
   const admin = await currentUser(request, env);
-  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  const denied = adminGuard(admin);
+  if (denied) return denied;
   if (!UUID_RE.test(id)) return json({ error: 'Usuario no encontrado.' }, 404);
   if (id === admin.id) {
     return json({ error: 'No puedes eliminar tu propia cuenta desde el panel.' }, 400);
@@ -626,7 +646,8 @@ async function handleAdminDeleteUser(request, env, id) {
 
 async function handleAdminReports(request, env) {
   const admin = await currentUser(request, env);
-  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  const denied = adminGuard(admin);
+  if (denied) return denied;
   const rows = await env.DB.prepare(
     `SELECT r.id, r.subject_name, r.birth_day, r.birth_month, r.cycle_start_date, r.cycle_end_date, r.created_at,
             u.email AS user_email
@@ -638,7 +659,8 @@ async function handleAdminReports(request, env) {
 
 async function handleAdminSimulations(request, env) {
   const admin = await currentUser(request, env);
-  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  const denied = adminGuard(admin);
+  if (denied) return denied;
   const rows = await env.DB.prepare(
     `SELECT s.id, s.sim_date, s.people_json, s.created_at, u.email AS user_email
        FROM cycle_simulations s LEFT JOIN users u ON u.id = s.user_id
@@ -660,7 +682,8 @@ async function handleAdminSimulations(request, env) {
 
 async function handleAdminDeleteReport(request, env, id) {
   const admin = await currentUser(request, env);
-  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  const denied = adminGuard(admin);
+  if (denied) return denied;
   if (!UUID_RE.test(id)) return json({ error: 'Reporte no encontrado.' }, 404);
   const row = await env.DB.prepare('SELECT id FROM annual_cycle_reports WHERE id = ?')
     .bind(id)
@@ -672,7 +695,8 @@ async function handleAdminDeleteReport(request, env, id) {
 
 async function handleAdminDeleteSimulation(request, env, id) {
   const admin = await currentUser(request, env);
-  if (!requireAdmin(admin)) return json({ error: 'No tienes permiso.' }, 403);
+  const denied = adminGuard(admin);
+  if (denied) return denied;
   if (!UUID_RE.test(id)) return json({ error: 'Simulación no encontrada.' }, 404);
   const row = await env.DB.prepare('SELECT id FROM cycle_simulations WHERE id = ?')
     .bind(id)

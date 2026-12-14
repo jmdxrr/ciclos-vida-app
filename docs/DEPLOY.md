@@ -50,8 +50,6 @@ Opción A (recomendada, CI con `git push`):
    Output directory `dist`.
 3. Variables de entorno (Production):
    - `PUBLIC_SITE_URL` = `https://ciclos.rosales.top`
-   - `PUBLIC_BOOK_AFFILIATE_URL` =
-     `https://www.buscalibre.com.co/libro-el-dominio-del-destino-con-los-ciclos-de-la-vida/9788476270950/p/3008827?afiliado=5e80abc308849daa8b29`
 4. Nombre del proyecto: **`ciclos-vida`** (lo espera el CORS del Worker).
 
 Opción B (manual): `npm run build && npx wrangler pages deploy dist --project-name=ciclos-vida --branch=main --commit-dirty=true`.
@@ -79,6 +77,16 @@ curl -s -o /dev/null -w '%{http_code}' -X POST https://ciclos.rosales.top/api/re
 curl -s -o /dev/null -w '%{http_code}' https://ciclos.rosales.top/api/me/reports # 401 sin token
 curl -s -o /dev/null -w '%{http_code}' -X DELETE https://ciclos.rosales.top/api/me/reports/<id-ajeno>  # 401/403
 # Rate limit login: 6 intentos con contraseña errónea → el 6.º devuelve 429
+
+# Export .md del usuario autenticado: content-type text/markdown (no application/json)
+curl -s -o /dev/null -w '%{http_code} %{content_type}' -b cookie.txt \
+  https://ciclos.rosales.top/api/me/export.md   # "200 text/markdown; charset=utf-8"
+
+# Panel admin: sin token → 401; con token de usuario normal → 403
+curl -s -o /dev/null -w '%{http_code}' https://ciclos.rosales.top/api/admin/stats   # 401
+
+# robots.txt no ofrece rutas privadas
+curl -s "https://ciclos.rosales.top/robots.txt?cb=$(date +%s)" | grep Disallow
 
 # Front contra el edge (el deploy "exitoso" puede servir contenido viejo)
 curl -s "https://ciclos.rosales.top/?cb=$(date +%s)" | grep -o '<title>[^<]*</title>'

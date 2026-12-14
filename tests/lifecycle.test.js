@@ -169,7 +169,10 @@ describe('regla: panel admin solo para admin, verificado en la base', () => {
     for (const route of ['/api/admin/stats', '/api/admin/users', '/api/admin/reports', '/api/admin/simulations']) {
       expect(worker, route).toContain(`'${route}'`);
     }
-    expect((worker.match(/requireAdmin\(admin\)/g) ?? []).length).toBeGreaterThanOrEqual(5);
+    expect((worker.match(/adminGuard\((user|admin)\)/g) ?? []).length).toBeGreaterThanOrEqual(5);
+    // 401 sin sesión, 403 con sesión pero sin rol: semántica de rechazo correcta
+    expect(worker).toContain("if (!user) return json({ error: 'Inicia sesión para continuar.' }, 401);");
+    expect(worker).toContain("if (!requireAdmin(user)) return json({ error: 'No tienes permiso.' }, 403);");
   });
 
   it('la página /admin existe y el nav la muestra solo a admins', () => {
@@ -177,5 +180,30 @@ describe('regla: panel admin solo para admin, verificado en la base', () => {
     expect(app).toMatch(/path="\/admin"/);
     const layout = readFileSync(join(ROOT, 'src', 'components', 'Layout.tsx'), 'utf8');
     expect(layout).toMatch(/user\.role === 'admin'/);
+  });
+});
+
+describe('regla: correcciones de auditoría del worker', () => {
+  it('export .md declara content-type text/markdown sin que JSON_HEADERS lo pise', () => {
+    const worker = readFileSync(join(ROOT, 'worker', 'src', 'index.js'), 'utf8');
+    const m = worker.match(/headers:\s*\{[\s\S]*?\.JSON_HEADERS,[\s\S]*?'content-type': 'text\/markdown/);
+    expect(m).not.toBeNull();
+  });
+
+  it('login compara el hash de contraseña de forma constant-time', () => {
+    const worker = readFileSync(join(ROOT, 'worker', 'src', 'index.js'), 'utf8');
+    expect(worker).toContain('timingSafeEqual(passwordHash');
+    expect(worker).not.toMatch(/passwordHash !== user.password_hash/);
+  });
+
+  it('startSession limpia sesiones expiradas comparando ISO 8601 con julianday', () => {
+    const worker = readFileSync(join(ROOT, 'worker', 'src', 'index.js'), 'utf8');
+    expect(worker).toContain("DELETE FROM sessions WHERE julianday(expires_at) < julianday('now')");
+  });
+
+  it('robots.txt no ofrece rutas privadas al índice', () => {
+    const robots = readFileSync(join(ROOT, 'public', 'robots.txt'), 'utf8');
+    expect(robots).toContain('Disallow: /admin');
+    expect(robots).toContain('Disallow: /mis-reportes');
   });
 });

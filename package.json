@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "worker:deploy": "cd worker && npx wrangler deploy",
-    "pages:deploy": "npx wrangler pages deploy dist --project-name=ciclos-vida --branch=main --commit-dirty=true"
+    "worker:deploy": "npm test && npm run typecheck && cd worker && npx wrangler deploy",
+    "pages:deploy": "npm test && npm run typecheck && npm run build && npx wrangler pages deploy dist --project-name=ciclos-vida --branch=main --commit-dirty=true"
   },
   "dependencies": {
     "jspdf": "^3.0.1",

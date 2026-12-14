@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /mis-reportes
 
 Sitemap: https://ciclos.rosales.top/sitemap.xml
