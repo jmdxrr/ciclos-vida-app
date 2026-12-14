@@ -171,11 +171,14 @@ describe('regla: headers que envuelven en móvil', () => {
   });
 });
 
-describe('regla: selectores de fecha compactos (día estrecho, mes flexible)', () => {
-  it('DateSelect usa columna de día angosta (4.5rem) y mes flexible', () => {
+describe('regla: selectores de fecha compactos (anchos fijos, nada estirado)', () => {
+  it('DateSelect usa anchos fijos w-14/w-32 y w-fit (mes nunca a todo el ancho)', () => {
     const dateSelect = readComponent('DateSelect.tsx');
-    expect(dateSelect).toMatch(/grid-cols-\[4\.5rem_minmax\(0,1fr\)\]/);
-    expect(dateSelect).not.toMatch(/grid-cols-2\b/);
+    expect(dateSelect).toMatch(/w-14/);
+    expect(dateSelect).toMatch(/w-32/);
+    expect(dateSelect).toMatch(/flex w-fit items-center gap-2/);
+    expect(dateSelect).not.toMatch(/w-full/);
+    expect(dateSelect).not.toMatch(/minmax\(0,1fr\)/);
   });
   it('Calculadora y Simulador usan DateSelect (sin selects anchos a mano)', () => {
     for (const page of ['Calculator.tsx', 'Simulator.tsx']) {

@@ -46,7 +46,7 @@ export function Calculator() {
         </p>
       </section>
 
-      <Card className="mx-auto mt-8 max-w-xl">
+      <Card className="mx-auto mt-8 max-w-md">
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {/* Honeypot: invisible para humanos, los bots lo llenan */}
           <input
@@ -57,19 +57,21 @@ export function Calculator() {
             aria-hidden="true"
             className="hidden"
           />
-          <Field
-            label="Nombre (opcional)"
-            placeholder="Tu nombre o el de la persona"
-            maxLength={80}
-            value={subjectName}
-            onChange={(e) => setSubjectName(e.target.value)}
-          />
-          <DateSelect
-            day={birthDay}
-            month={birthMonth}
-            onDayChange={setBirthDay}
-            onMonthChange={setBirthMonth}
-          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+            <Field
+              label="Nombre (opcional)"
+              placeholder="Tu nombre o el de la persona"
+              maxLength={80}
+              value={subjectName}
+              onChange={(e) => setSubjectName(e.target.value)}
+            />
+            <DateSelect
+              day={birthDay}
+              month={birthMonth}
+              onDayChange={setBirthDay}
+              onMonthChange={setBirthMonth}
+            />
+          </div>
           {error ? <Alert>{error}</Alert> : null}
           <Button type="submit" disabled={submitting} className="mx-auto px-6">
             {submitting ? 'Calculando…' : 'Calcular mi Ciclo Anual'}

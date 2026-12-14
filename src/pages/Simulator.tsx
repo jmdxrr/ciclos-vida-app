@@ -115,7 +115,7 @@ export function Simulator() {
               {people.map((person, index) => (
                 <div
                   key={person.key}
-                  className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto] sm:items-center"
+                  className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center"
                 >
                   <label className="block min-w-0">
                     <span className="text-xs font-medium text-slate-600">
