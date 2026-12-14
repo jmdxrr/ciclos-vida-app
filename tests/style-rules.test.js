@@ -171,6 +171,36 @@ describe('regla: headers que envuelven en móvil', () => {
   });
 });
 
+describe('regla: titulares sutiles (nada de copy tremendista)', () => {
+  it('las frases de gancho fueras de titulares y subtítulos', () => {
+    const forbidden = [
+      'Calcula tus 7 Períodos Anuales de Éxito y Prosperidad',
+      'Ciclos del dinero, la prosperidad y la abundancia',
+      'Ciclos del Dinero, Prosperidad y Abundancia',
+      'atrae dinero, abundancia y éxito',
+      'Atraer abundancia es sincronizar',
+      'Cómo atraer dinero y prosperidad con tus ciclos',
+      'para atraer dinero, prosperidad y éxito',
+    ];
+    const pages = [
+      'index.html',
+      'blog.html',
+      'ciclos-dinero-prosperidad-abundancia.html',
+      'control-vida-exito-ciclos.html',
+      'periodos-ciclo-anual.html',
+      ...ARTICLES.map((article) => `blog/${article.slug}.html`),
+    ];
+    for (const page of pages) {
+      const content = readFileSync(join(ROOT, page), 'utf8');
+      for (const phrase of forbidden) {
+        expect(content, `${page}: "${phrase}"`).not.toContain(phrase);
+      }
+    }
+    const calculator = readFileSync(join(SRC, 'pages', 'Calculator.tsx'), 'utf8');
+    expect(calculator).not.toContain('para atraer dinero, prosperidad y éxito');
+  });
+});
+
 describe('regla: selectores de fecha compactos (anchos fijos, nada estirado)', () => {
   it('DateSelect usa anchos fijos w-12/w-28 y w-fit (mes nunca a todo el ancho)', () => {
     const dateSelect = readComponent('DateSelect.tsx');

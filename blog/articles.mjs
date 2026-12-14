@@ -12,7 +12,7 @@ export const AUTHOR = {
 export const ARTICLES = [
   {
     slug: 'como-atraer-dinero-y-prosperidad-con-tus-ciclos-personales',
-    title: 'Cómo atraer dinero y prosperidad con tus ciclos personales de 52 días',
+    title: 'Dinero y ciclos personales: el momento adecuado para cada decisión',
     description:
       'Descubre en qué períodos de tu ciclo anual es favorable pedir préstamos, cobrar, invertir y cerrar negocios, y en cuáles conviene proteger tu dinero. Guía práctica basada en los ciclos de la vida.',
     keywords: ['atraer dinero', 'prosperidad', 'abundancia', 'dinero', 'ciclos'],
@@ -27,7 +27,7 @@ export const ARTICLES = [
         'Cuarto Período (Mercurio): máxima alerta contra engaños, estafas y falsificación de documentos. Revisa con lupa toda información financiera antes de aceptarla.',
         'Séptimo Período (Saturno): cierre y depuración. No inicies negocios ni hagas gastos prescindibles; lo débil tiende a terminar.',
       ] },
-      { h2: 'Atraer abundancia es sincronizar, no magia' },
+      { h2: 'La clave está en sincronizar, no en la magia' },
       { p: 'Atraer dinero y prosperidad no depende de un amuleto: depende de actuar en el momento correcto. Pedir en el período adecuado multiplica probabilidades; arriesgar en el período equivocado las reduce. El libro «El Dominio del Destino con los Ciclos de la Vida» insiste en una palabra: programación. Programa tus gestiones grandes —préstamos, cierres, cobranzas— sobre tus fechas favorables y respeta los días de transición.' },
       { cta: 'calculadora' },
     ],

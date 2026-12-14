@@ -40,9 +40,9 @@ const PAGES = [
   {
     file: 'ciclos-dinero-prosperidad-abundancia.html',
     url: `${SITE}/ciclos-dinero-prosperidad-abundancia`,
-    title: 'Ciclos del Dinero, Prosperidad y Abundancia: cómo aprovechar tus 52 días',
+    title: 'El dinero y tus ciclos: cómo aprovechar tus 52 días',
     summary:
-      'Descubre los mejores momentos del año para inversiones, préstamos, ventas y negocios según tus ciclos de 52 días, y atrae dinero, abundancia y éxito.',
+      'Descubre los momentos del año más favorables para inversiones, préstamos, ventas y negocios según tus ciclos de 52 días.',
     hashtags: ['#CiclosDeLaVida', '#Dinero', '#Prosperidad', '#Abundancia'],
   },
   {
@@ -65,13 +65,21 @@ const PAGES = [
 
 for (const page of PAGES) {
   let html = readFileSync(page.file, 'utf8');
-  if (html.includes('wa.me')) {
-    console.log(`ya tiene compartir: ${page.file}`);
-    continue;
+  // Idempotente: quita el bloque anterior (si existe) antes de insertar el nuevo.
+  const existing = /<!-- share-block-start -->[\s\S]*?<!-- share-block-end -->\n/;
+  if (existing.test(html)) {
+    html = html.replace(existing, '');
+  } else if (html.includes('wa.me')) {
+    // Bloque viejo sin marcadores: quitarlo por contenido.
+    const legacy = /\n      <div class="mt-10 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">\s*\n        <h2 class="text-sm font-semibold text-slate-900">Comparte este contenido<\/h2>[\s\S]*?\n      <\/div>\n/;
+    html = html.replace(legacy, '\n');
   }
   const marker = '    </main>';
   if (!html.includes(marker)) throw new Error(`marcador no encontrado en ${page.file}`);
-  html = html.replace(marker, `${shareBlock(page)}${marker}`);
+  const block = shareBlock(page)
+    .replace('      <div class="mt-10', '<!-- share-block-start -->\n      <div class="mt-10')
+    .replace(/\n$/, '\n<!-- share-block-end -->\n');
+  html = html.replace(marker, `${block}${marker}`);
   writeFileSync(page.file, html);
-  console.log(`compartir añadido: ${page.file}`);
+  console.log(`compartir actualizado: ${page.file}`);
 }

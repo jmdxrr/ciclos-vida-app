@@ -41,8 +41,8 @@ export function Calculator() {
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
           Tu año personal va de cumpleaños a cumpleaños y se divide en 7 períodos de 52 días
-          gobernados por los 7 planetas clásicos. Descubre en cuál estás hoy, qué favorece cada
-          etapa y qué precauciones tomar para atraer dinero, prosperidad y éxito.
+          gobernados por los 7 planetas clásicos. Descubre en cuál estás hoy y qué conviene en
+          cada etapa para tomar mejores decisiones.
         </p>
       </section>
 

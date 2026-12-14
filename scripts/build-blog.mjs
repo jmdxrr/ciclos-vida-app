@@ -257,7 +257,7 @@ function indexHtml() {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blog de Ciclos de la Vida | Dinero, amor, salud y decisiones en el momento correcto</title>
-    <meta name="description" content="Diez guías prácticas del sistema de ciclos de la vida: atraer dinero y prosperidad, amor y pareja, salud, empleo, inversiones, horóscopo, suerte, cumpleaños, contratos y propósitos de año nuevo. Por ${AUTHOR.name}." />
+    <meta name="description" content="Diez guías prácticas del sistema de ciclos de la vida: dinero y decisiones, amor y pareja, salud, empleo, inversiones, horóscopo, suerte, cumpleaños, contratos y propósitos de año nuevo. Por ${AUTHOR.name}." />
     <link rel="canonical" href="${SITE}/blog" />
     ${FAVICON}
     <meta property="og:type" content="website" />
