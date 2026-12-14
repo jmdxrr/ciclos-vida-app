@@ -282,7 +282,10 @@ el wrangler.toml y desplegar el Worker.
 
 ### Commits convencionales
 
-- `feat:` → minor · `fix:`/`docs:`/`chore:`/`ci:` → patch · `feat!:` → major.
+- `feat:` → minor · `fix:` → patch · `feat!:` → major.
+- **release-please solo versiona `feat:`, `fix:` y `deps:`**; `docs:`, `chore:`
+  y `ci:` NO generan release (nada user-facing cambió). Si el log del bot dice
+  "No user facing commits found" es el diseño, no un fallo.
 - La cadena `[skip ci]` SOLO la escribe el bot. Si aparece en un commit
   humano, GitHub salta TODOS los workflows.
 - Commit final siempre con el bloque:
