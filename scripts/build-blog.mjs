@@ -98,6 +98,11 @@ const FOOTER = `
     </p>
   </footer>`;
 
+// Widget de voz ElevenLabs Convai — en todas las páginas del blog (fuente única).
+const CONVAI_WIDGET = `
+    <elevenlabs-convai agent-id="agent_7901keafmmqaf4jb1ev6xgghxrjc"></elevenlabs-convai>
+    <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>`;
+
 const AUTHOR_CARD = `
   <aside class="mt-10 flex min-w-0 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
     <img src="${AUTHOR.avatar}" alt="Avatar de ${AUTHOR.name}" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-amber-200" />
@@ -233,6 +238,7 @@ ${JSON.stringify(jsonLd, null, 2)}
       </nav>
     </main>
     ${FOOTER}
+${CONVAI_WIDGET}
   </body>
 </html>
 `;
@@ -308,6 +314,7 @@ ${JSON.stringify(jsonLd, null, 2)}
       })}
     </main>
     ${FOOTER}
+${CONVAI_WIDGET}
   </body>
 </html>
 `;
