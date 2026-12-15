@@ -477,6 +477,18 @@ curl -s "$BASE/robots.txt?cb=$CB"        # rutas privadas en Disallow
   programas de Windows. Siempre `cd` al repo antes de buscar archivos
   (fuente de falsos "file not found").
 
+## 10b. Gotchas de Cloudflare Pages (producción)
+
+- **Pages redirige 308 de `/pagina.html` a `/pagina` (pretty URLs)**: un
+  `curl -s` sin `-L` contra una ruta `.html` devuelve el cuerpo vacío del
+  redirect y parece que "la página no tiene el cambio". Verificar SIEMPRE
+  con `-L` (o contra la URL sin extensión) antes de declarar un fallo de
+  deploy.
+- La integración Git de Pages no está garantizada: si el push a main no
+  despliega, el front se publica con
+  `npm run pages:deploy` (que exige suite + build). No asumir auto-deploy
+  sin verificarlo contra el dominio.
+
 ---
 
 ## 11. Cómo trabajamos tú y yo
