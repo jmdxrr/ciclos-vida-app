@@ -112,3 +112,33 @@ describe('HTML generado del blog', () => {
     }
   });
 });
+
+describe('widget de voz ElevenLabs en todas las páginas', () => {
+  const AGENT_ID = 'agent_7901keafmmqaf4jb1ev6xgghxrjc';
+  const PAGES = [
+    'index.html',
+    'ciclos-dinero-prosperidad-abundancia.html',
+    'control-vida-exito-ciclos.html',
+    'periodos-ciclo-anual.html',
+    'blog.html',
+    ...ARTICLES.map((a) => `blog/${a.slug}.html`),
+  ];
+
+  it('está en las 15 páginas, exactamente una vez, con el agent-id correcto', () => {
+    expect(PAGES).toHaveLength(15);
+    for (const page of PAGES) {
+      const html = read(page);
+      expect(html.match(/<elevenlabs-convai /g) ?? [], page).toHaveLength(1);
+      expect(html, page).toContain(`agent-id="${AGENT_ID}"`);
+      expect(html, page).toContain(
+        'https://unpkg.com/@elevenlabs/convai-widget-embed',
+      );
+    }
+  });
+
+  it('la fuente del generador lo define una sola vez (no se pisa el build)', () => {
+    const gen = read('scripts/build-blog.mjs');
+    expect(gen.match(/<elevenlabs-convai /g) ?? []).toHaveLength(1);
+    expect(gen).toContain('CONVAI_WIDGET');
+  });
+});
