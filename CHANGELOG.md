@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jmdxrr/ciclos-vida-app/compare/v0.2.0...v0.3.0) (2026-12-15)
+
+
+### Features
+
+* widget de voz ElevenLabs Convai en todas las páginas ([#7](https://github.com/jmdxrr/ciclos-vida-app/issues/7)) ([ea58c88](https://github.com/jmdxrr/ciclos-vida-app/commit/ea58c88ccfd78e8e5437595c8920a272bf0d8316))
+
 ## [0.2.0](https://github.com/jmdxrr/ciclos-vida-app/compare/v0.1.0...v0.2.0) (2026-12-14)
 
 
