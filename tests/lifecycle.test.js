@@ -233,6 +233,21 @@ describe('regla: dominio principal autodominio.knowty.online con transición', (
   });
 });
 
+describe('regla: bloque de marca KNOWTY en el SPA', () => {
+  it('el footer lleva icono + palabra KNOWTY hacia knowty.online, sin subrayar', () => {
+    const layout = readFileSync(join(ROOT, 'src', 'components', 'Layout.tsx'), 'utf8');
+    expect(layout).toContain('href="https://knowty.online"');
+    expect(layout).toContain('knowtyGrad');
+    expect(layout).toContain('>KNOWTY</span>');
+    expect(layout).not.toMatch(/knowty\.online[\s\S]{0,400}underline/);
+  });
+
+  it('el footer del SPA ya no muestra el dominio anterior como texto', () => {
+    const layout = readFileSync(join(ROOT, 'src', 'components', 'Layout.tsx'), 'utf8');
+    expect(layout).not.toMatch(/>autodominio\.knowty\.online</);
+  });
+});
+
 describe('regla: maquinaria de CI y release en GitHub', () => {
   it('CI corre suite + typecheck + build en push a main y en PRs', () => {
     const ci = readFileSync(join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
