@@ -42,7 +42,7 @@ describe('buildExportMarkdown (portabilidad .md)', () => {
     expect(md).toContain('Cuenta: qa@test.com (QA)');
     expect(md).toContain('## Ciclos anuales (1)');
     expect(md).toContain('### Ana — cumpleaños 25 de noviembre');
-    expect(md).toContain(`https://ciclos.rosales.top/reporte/${report().id}`);
+    expect(md).toContain(`https://autodominio.knowty.online/reporte/${report().id}`);
     expect(md).toContain('1. 2026-11-25 → 2027-01-16 (53 días)');
     expect(md).toContain('## Simulaciones (1)');
     expect(md).toContain('### Simulación del 2027-03-15 — 2 personas');
@@ -205,6 +205,31 @@ describe('regla: correcciones de auditoría del worker', () => {
     const robots = readFileSync(join(ROOT, 'public', 'robots.txt'), 'utf8');
     expect(robots).toContain('Disallow: /admin');
     expect(robots).toContain('Disallow: /mis-reportes');
+  });
+});
+
+describe('regla: dominio principal autodominio.knowty.online con transición', () => {
+  it('CORS admite el dominio nuevo y conserva el anterior', () => {
+    const worker = readFileSync(join(ROOT, 'worker', 'src', 'index.js'), 'utf8');
+    expect(worker).toContain("'https://autodominio.knowty.online'");
+    expect(worker).toContain("'https://ciclos.rosales.top'");
+  });
+
+  it('el Worker sirve la API en las dos rutas de producción', () => {
+    const toml = readFileSync(join(ROOT, 'worker', 'wrangler.toml'), 'utf8');
+    expect(toml).toContain('pattern = "autodominio.knowty.online/api/*"');
+    expect(toml).toContain('zone_name = "knowty.online"');
+    expect(toml).toContain('pattern = "ciclos.rosales.top/api/*"');
+  });
+
+  it('canonical, sitemap y robots apuntan solo al dominio principal', () => {
+    const sitemap = readFileSync(join(ROOT, 'public', 'sitemap.xml'), 'utf8');
+    expect(sitemap).toContain('https://autodominio.knowty.online/');
+    expect(sitemap).not.toContain('ciclos.rosales.top');
+    const robots = readFileSync(join(ROOT, 'public', 'robots.txt'), 'utf8');
+    expect(robots).toContain('https://autodominio.knowty.online/sitemap.xml');
+    const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    expect(index).toContain('https://autodominio.knowty.online/');
   });
 });
 

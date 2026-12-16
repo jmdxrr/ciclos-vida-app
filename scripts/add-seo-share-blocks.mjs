@@ -2,7 +2,7 @@
 // Uso: node scripts/add-seo-share-blocks.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const SITE = 'https://ciclos.rosales.top';
+const SITE = 'https://autodominio.knowty.online';
 
 const ICONS = {
   whatsapp:

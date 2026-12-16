@@ -91,12 +91,12 @@ describe('index.html (instalabilidad)', () => {
 
 describe('robots.txt y sitemap.xml siguen publicándose', () => {
   it('robots apunta al sitemap del dominio propio', () => {
-    expect(readPublic('robots.txt')).toContain('https://ciclos.rosales.top/sitemap.xml');
+    expect(readPublic('robots.txt')).toContain('https://autodominio.knowty.online/sitemap.xml');
   });
   it('sitemap contiene las 4 rutas públicas', () => {
     const sitemap = readPublic('sitemap.xml');
     for (const route of [
-      'https://ciclos.rosales.top/',
+      'https://autodominio.knowty.online/',
       'ciclos-dinero-prosperidad-abundancia',
       'control-vida-exito-ciclos',
       'periodos-ciclo-anual',

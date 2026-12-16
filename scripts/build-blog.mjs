@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { ARTICLES, AUTHOR } from '../blog/articles.mjs';
 
-const SITE = 'https://ciclos.rosales.top';
+const SITE = 'https://autodominio.knowty.online';
 const MONTHS = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
@@ -94,7 +94,7 @@ const FOOTER = `
   <footer class="border-t border-slate-200 bg-white/60 py-6">
     <p class="mx-auto max-w-3xl px-4 text-center text-xs text-slate-500">
       Ciclos de la Vida · Blog por ${AUTHOR.name} · Basado en la obra «El Dominio del Destino con los Ciclos de la Vida» de H. Spencer Lewis ·
-      <a href="https://ciclos.rosales.top" class="underline hover:text-slate-700">ciclos.rosales.top</a>
+      <a href="https://autodominio.knowty.online" class="underline hover:text-slate-700">autodominio.knowty.online</a>
     </p>
   </footer>`;
 

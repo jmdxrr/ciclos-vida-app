@@ -68,7 +68,7 @@ describe('HTML generado del blog', () => {
   it('cada artículo es una página SEO completa: canonical, JSON-LD, autor, favicon y CTA', () => {
     for (const article of ARTICLES) {
       const html = read(`blog/${article.slug}.html`);
-      expect(html, article.slug).toContain(`<link rel="canonical" href="https://ciclos.rosales.top/blog/${article.slug}" />`);
+      expect(html, article.slug).toContain(`<link rel="canonical" href="https://autodominio.knowty.online/blog/${article.slug}" />`);
       expect(html, article.slug).toContain('"@type": "BlogPosting"');
       expect(html, article.slug).toContain(`"name": "${AUTHOR.name}"`);
       expect(html, article.slug).toContain('property="og:title"');
@@ -98,7 +98,7 @@ describe('HTML generado del blog', () => {
 
   it('el sitemap incluye /blog y los 10 artículos', () => {
     const sitemap = read('public/sitemap.xml');
-    expect(sitemap).toContain('https://ciclos.rosales.top/blog</loc>');
+    expect(sitemap).toContain('https://autodominio.knowty.online/blog</loc>');
     for (const article of ARTICLES) {
       expect(sitemap).toContain(`/blog/${article.slug}</loc>`);
     }

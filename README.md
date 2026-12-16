@@ -1,4 +1,4 @@
-# Ciclos de la Vida — ciclos.rosales.top
+# Ciclos de la Vida — autodominio.knowty.online
 
 Aplicación web para calcular los **7 períodos de 52 días** del Ciclo Anual de la Vida (de
 cumpleaños a cumpleaños), basada en la obra *«El Dominio del Destino con los Ciclos de la Vida»*
@@ -26,6 +26,11 @@ de H. Spencer Lewis.
 - **Panel admin** (`/admin`, solo `role=admin`): estadísticas y gestión de usuarios,
   reportes y simulaciones. Acceso discreto desde el footer del propio admin.
 - **PWA**: instalable en Android/Android Go, manifest y service worker propios.
+
+## Dominios
+
+- **Principal**: https://autodominio.knowty.online (canonical, sitemap, robots, URLs compartidas).
+- **Anterior**: https://ciclos.rosales.top sigue sirviendo el front y la API durante la transición (CORS y ruta del Worker ambos).
 
 ## Ciclos de despliegue separados (innegociable)
 

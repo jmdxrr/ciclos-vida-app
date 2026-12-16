@@ -117,7 +117,7 @@ export async function downloadReportPdf(report: Report): Promise<void> {
   doc.line(MARGIN, y - 6, PAGE_WIDTH - MARGIN, y - 6);
   y += 10;
   writeText(
-    `Generado el ${report.generated_for_date} · ciclos.rosales.top`,
+    `Generado el ${report.generated_for_date} · autodominio.knowty.online`,
     { size: 8, color: '#999999' },
   );
 

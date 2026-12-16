@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /mis-reportes
 
-Sitemap: https://ciclos.rosales.top/sitemap.xml
+Sitemap: https://autodominio.knowty.online/sitemap.xml

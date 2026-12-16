@@ -36,7 +36,7 @@ cd worker && npx wrangler deploy
 ```
 
 En `worker/wrangler.toml` está comentada la ruta de producción
-(`ciclos.rosales.top/api/*`). Descomentarla una vez el dominio esté en Cloudflare y volver a
+(`autodominio.knowty.online/api/*`). Descomentarla una vez el dominio esté en Cloudflare y volver a
 desplegar. Mientras tanto, el Worker responde en `https://ciclos-vida-api.<cuenta>.workers.dev`
 con CORS restringido a los orígenes de la lista blanca.
 
@@ -49,14 +49,14 @@ Opción A (recomendada, CI con `git push`):
 2. Build settings: Framework preset **Vite**; Build command `npm run build`;
    Output directory `dist`.
 3. Variables de entorno (Production):
-   - `PUBLIC_SITE_URL` = `https://ciclos.rosales.top`
+   - `PUBLIC_SITE_URL` = `https://autodominio.knowty.online`
 4. Nombre del proyecto: **`ciclos-vida`** (lo espera el CORS del Worker).
 
 Opción B (manual): `npm run build && npx wrangler pages deploy dist --project-name=ciclos-vida --branch=main --commit-dirty=true`.
 
 ## 5. Dominio propio
 
-1. Cloudflare Pages → proyecto `ciclos-vida` → **Custom domains** → agregar `ciclos.rosales.top`
+1. Cloudflare Pages → proyecto `ciclos-vida` → **Custom domains** → agregar `autodominio.knowty.online`
    (la zona `rosales.top` debe estar en la misma cuenta de Cloudflare).
 2. Descomentar `routes` en `worker/wrangler.toml` y `cd worker && npx wrangler deploy`.
 3. Alternativa sin ruta: en Pages, crear `_routes.json` o Functions que proxyeen `/api/*` al
@@ -79,30 +79,30 @@ Opción B (manual): `npm run build && npx wrangler pages deploy dist --project-n
 
 ```bash
 # Caso feliz: cálculo anónimo
-curl -s -X POST https://ciclos.rosales.top/api/reports \
+curl -s -X POST https://autodominio.knowty.online/api/reports \
   -H 'content-type: application/json' \
   -d '{"birth_day":25,"birth_month":11,"subject_name":"Prueba"}'
 # → 201 con report.periods[0] = 25-nov → 16-ene y current_period
 
 # Rechazos (cada uno es una feature)
-curl -s -o /dev/null -w '%{http_code}' -X POST https://ciclos.rosales.top/api/reports \
+curl -s -o /dev/null -w '%{http_code}' -X POST https://autodominio.knowty.online/api/reports \
   -H 'content-type: application/json' -d '{"birth_day":30,"birth_month":2}'   # 400
-curl -s -o /dev/null -w '%{http_code}' https://ciclos.rosales.top/api/me/reports # 401 sin token
-curl -s -o /dev/null -w '%{http_code}' -X DELETE https://ciclos.rosales.top/api/me/reports/<id-ajeno>  # 401/403
+curl -s -o /dev/null -w '%{http_code}' https://autodominio.knowty.online/api/me/reports # 401 sin token
+curl -s -o /dev/null -w '%{http_code}' -X DELETE https://autodominio.knowty.online/api/me/reports/<id-ajeno>  # 401/403
 # Rate limit login: 6 intentos con contraseña errónea → el 6.º devuelve 429
 
 # Export .md del usuario autenticado: content-type text/markdown (no application/json)
 curl -s -o /dev/null -w '%{http_code} %{content_type}' -b cookie.txt \
-  https://ciclos.rosales.top/api/me/export.md   # "200 text/markdown; charset=utf-8"
+  https://autodominio.knowty.online/api/me/export.md   # "200 text/markdown; charset=utf-8"
 
 # Panel admin: sin token → 401; con token de usuario normal → 403
-curl -s -o /dev/null -w '%{http_code}' https://ciclos.rosales.top/api/admin/stats   # 401
+curl -s -o /dev/null -w '%{http_code}' https://autodominio.knowty.online/api/admin/stats   # 401
 
 # robots.txt no ofrece rutas privadas
-curl -s "https://ciclos.rosales.top/robots.txt?cb=$(date +%s)" | grep Disallow
+curl -s "https://autodominio.knowty.online/robots.txt?cb=$(date +%s)" | grep Disallow
 
 # Front contra el edge (el deploy "exitoso" puede servir contenido viejo)
-curl -s "https://ciclos.rosales.top/?cb=$(date +%s)" | grep -o '<title>[^<]*</title>'
+curl -s "https://autodominio.knowty.online/?cb=$(date +%s)" | grep -o '<title>[^<]*</title>'
 ```
 
 Confirmar el cambio en el bundle compilado (`grep` del artefacto en `dist/`), no solo en el
