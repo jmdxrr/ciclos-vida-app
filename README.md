@@ -30,7 +30,11 @@ de H. Spencer Lewis.
 ## Dominios
 
 - **Principal**: https://autodominio.knowty.online (canonical, sitemap, robots, URLs compartidas).
-- **Anterior**: https://ciclos.rosales.top sigue sirviendo el front y la API durante la transición (CORS y ruta del Worker ambos).
+- **Anterior**: https://ciclos.rosales.top redirige **301** al principal con ruta y query
+  preservados, mediante el Worker `ciclos-redirect` (ruta `ciclos.rosales.top/*`, fuera de
+  este repo). Su API no redirige: `ciclos.rosales.top/api/*` sigue yendo a `ciclos-vida-api`
+  (en Workers Routes gana el patrón más específico). El 301 se cachea en navegadores:
+  revertirlo no es solo borrar el Worker.
 
 ## Ciclos de despliegue separados (innegociable)
 

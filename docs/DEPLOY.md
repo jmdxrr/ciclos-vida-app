@@ -57,10 +57,24 @@ Opción B (manual): `npm run build && npx wrangler pages deploy dist --project-n
 ## 5. Dominio propio
 
 1. Cloudflare Pages → proyecto `ciclos-vida` → **Custom domains** → agregar `autodominio.knowty.online`
-   (la zona `rosales.top` debe estar en la misma cuenta de Cloudflare).
-2. Descomentar `routes` en `worker/wrangler.toml` y `cd worker && npx wrangler deploy`.
+   (la zona `knowty.online` debe estar en la misma cuenta de Cloudflare).
+2. Rutas del Worker en `worker/wrangler.toml` (ambas zonas) y `cd worker && npx wrangler deploy`.
 3. Alternativa sin ruta: en Pages, crear `_routes.json` o Functions que proxyeen `/api/*` al
    Worker (la ruta del Worker es la opción preferida de este proyecto).
+
+### Redirect 301 del dominio anterior (ciclos.rosales.top)
+
+- Lo atiende el Worker **`ciclos-redirect`** (fuera de este repo) en la ruta
+  `ciclos.rosales.top/*` del zone `rosales.top`: 301 a `autodominio.knowty.online`
+  conservando ruta y query string.
+- `ciclos.rosales.top/api/*` NO redirige: es una ruta más específica y gana a
+  `ciclos.rosales.top/*` (precedencia de Workers Routes), sirviendo `ciclos-vida-api`.
+- El DNS `CNAME ciclos.rosales.top → ciclos-vida.pages.dev` (proxied) NO se borra
+  mientras el redirect exista: sin él la ruta del Worker no resuelve.
+- El 301 es permanente y los navegadores lo cachean: para revertir no basta con
+  borrar el Worker. Para probar, `curl -I` o ventana privada.
+- Migración futura opcional a Single Redirect del zone y retiro del Worker;
+  limpieza final solo cuando el tráfico heredado no importe.
 
 ## 6. CI y versionado en GitHub
 

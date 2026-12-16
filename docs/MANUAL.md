@@ -488,6 +488,16 @@ curl -s "$BASE/robots.txt?cb=$CB"        # rutas privadas en Disallow
   despliega, el front se publica con
   `npm run pages:deploy` (que exige suite + build). No asumir auto-deploy
   sin verificarlo contra el dominio.
+- **En Workers Routes gana el patrón más específico**: una ruta
+  `dominio-viejo/api/*` convive con un redirect 301 en `dominio-viejo/*` —
+  la API no redirige mientras todo lo demás sí. Toda ruta nueva bajo el
+  dominio viejo debe ser más específica que el catch-all o quedará
+  atrapada por el redirect.
+- **Un 301 permanente se cachea en los navegadores**: revertirlo no es solo
+  borrar el Worker/regla. Para verificar redirects en producción, `curl -I`
+  (sin caché) o ventana privada. Y ojo: quitar un custom domain de Pages no
+  basta para que el hostname deje de responder si su DNS proxied y rutas
+  de Worker siguen vivos.
 
 ---
 
