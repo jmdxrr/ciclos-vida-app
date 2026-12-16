@@ -237,7 +237,7 @@ describe('regla: bloque de marca KNOWTY en el SPA', () => {
   it('el footer lleva icono + palabra KNOWTY hacia knowty.online, sin subrayar', () => {
     const layout = readFileSync(join(ROOT, 'src', 'components', 'Layout.tsx'), 'utf8');
     expect(layout).toContain('href="https://knowty.online"');
-    expect(layout).toContain('knowtyGrad');
+    expect(layout).toContain('knowty-icon.png');
     expect(layout).toContain('>KNOWTY</span>');
     expect(layout).not.toMatch(/knowty\.online[\s\S]{0,400}underline/);
   });
