@@ -27,7 +27,7 @@ export function buildExportMarkdown({ user, reports, simulations }) {
   lines.push('');
   lines.push(`Cuenta: ${user.email}${user.full_name ? ` (${user.full_name})` : ''}`);
   lines.push(`Exportado: ${new Date().toISOString()}`);
-  lines.push(`Dominio: https://ciclos.rosales.top`);
+  lines.push(`Dominio: https://autodominio.knowty.online`);
   lines.push('');
 
   lines.push(`## Ciclos anuales (${reports.length})`);
@@ -37,7 +37,7 @@ export function buildExportMarkdown({ user, reports, simulations }) {
     const name = report.subject_name ?? 'Sin nombre';
     lines.push(`### ${name} — cumpleaños ${birthDate(report.birth_day, report.birth_month)}`);
     lines.push('');
-    lines.push(`- Reporte: https://ciclos.rosales.top/reporte/${report.id}`);
+    lines.push(`- Reporte: https://autodominio.knowty.online/reporte/${report.id}`);
     lines.push(`- Ciclo: del ${iso(report.cycle_start_date)} al ${iso(report.cycle_end_date)}`);
     lines.push(`- Guardado: ${iso(report.created_at)}`);
     lines.push(`- Períodos:`);
@@ -56,7 +56,7 @@ export function buildExportMarkdown({ user, reports, simulations }) {
     const people = JSON.parse(simulation.people_json);
     lines.push(`### Simulación del ${iso(simulation.sim_date)} — ${people.length} ${people.length === 1 ? 'persona' : 'personas'}`);
     lines.push('');
-    lines.push(`- Simulación: https://ciclos.rosales.top/simulacion/${simulation.id}`);
+    lines.push(`- Simulación: https://autodominio.knowty.online/simulacion/${simulation.id}`);
     lines.push(`- Guardado: ${iso(simulation.created_at)}`);
     for (const person of people) {
       lines.push(
@@ -68,6 +68,6 @@ export function buildExportMarkdown({ user, reports, simulations }) {
 
   lines.push('---');
   lines.push('');
-  lines.push('Datos exportados por Ciclos de la Vida (ciclos.rosales.top).');
+  lines.push('Datos exportados por Ciclos de la Vida (autodominio.knowty.online).');
   return lines.join('\n');
 }

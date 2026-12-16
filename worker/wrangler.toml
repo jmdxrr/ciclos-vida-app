@@ -2,13 +2,15 @@ name = "ciclos-vida-api"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 
-# Ruta de producción: el Worker sirve /api/* bajo el dominio propio.
+# Rutas de producción: el Worker sirve /api/* bajo el dominio principal
+# (autodominio.knowty.online) y el dominio anterior durante la transición.
 routes = [
+  { pattern = "autodominio.knowty.online/api/*", zone_name = "knowty.online" },
   { pattern = "ciclos.rosales.top/api/*", zone_name = "rosales.top" }
 ]
 
 [vars]
-PUBLIC_SITE_URL = "https://ciclos.rosales.top"
+PUBLIC_SITE_URL = "https://autodominio.knowty.online"
 PAGES_PROJECT = "ciclos-vida"
 
 # Secretos (NUNCA en este archivo):

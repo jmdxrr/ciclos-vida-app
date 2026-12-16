@@ -39,7 +39,13 @@ function clientIp(request) {
 // ----- CORS: lista blanca de orígenes (raíz + www + previews de Pages) -----
 
 function allowedOrigins(env) {
-  const list = new Set(['https://ciclos.rosales.top', 'https://www.ciclos.rosales.top']);
+  // Dominio principal: autodominio.knowty.online; ciclos.rosales.top
+  // permanece en la lista blanca durante la transición (ambos sirven el front).
+  const list = new Set([
+    'https://autodominio.knowty.online',
+    'https://ciclos.rosales.top',
+    'https://www.ciclos.rosales.top',
+  ]);
   if (env.PUBLIC_SITE_URL) list.add(env.PUBLIC_SITE_URL.replace(/\/$/, ''));
   if (env.PAGES_PROJECT) {
     list.add(`https://${env.PAGES_PROJECT}.pages.dev`);
@@ -64,7 +70,7 @@ function isAllowedOrigin(origin, env) {
 
 function corsHeaders(origin, env) {
   return {
-    'access-control-allow-origin': origin ?? new URL('/', env.PUBLIC_SITE_URL ?? 'https://ciclos.rosales.top').origin,
+    'access-control-allow-origin': origin ?? new URL('/', env.PUBLIC_SITE_URL ?? 'https://autodominio.knowty.online').origin,
     'access-control-allow-credentials': 'true',
     'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
     'access-control-allow-headers': 'content-type',

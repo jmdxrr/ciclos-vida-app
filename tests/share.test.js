@@ -47,7 +47,7 @@ describe('compartir en redes: bloque completo en contenido útil', () => {
       expect(decoded, article.slug).toContain(article.title);
       expect(decoded, article.slug).toContain(article.description.slice(0, 40));
       expect(decoded, article.slug).toContain('#CiclosDeLaVida');
-      expect(decoded, article.slug).toMatch(/https:\/\/ciclos\.rosales\.top\/blog\//);
+      expect(decoded, article.slug).toMatch(/https:\/\/autodominio\.knowty\.online\/blog\//);
     }
   });
 
