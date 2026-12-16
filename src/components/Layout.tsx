@@ -116,26 +116,7 @@ export function Layout({ children }: LayoutProps) {
           className="mx-auto mt-3 flex w-fit flex-col items-center gap-1 text-slate-600 hover:text-slate-900"
           aria-label="KNOWTY"
         >
-          <svg viewBox="0 0 48 48" className="h-8 w-8" aria-hidden="true">
-            <defs>
-              <linearGradient id="knowtyGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#2E8BFF" />
-                <stop offset="1" stopColor="#1B6EF3" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M14 5 h20 a4 4 0 0 1 4 4 v27 l-14 -8 l-14 8 v-27 a4 4 0 0 1 4 -4 z"
-              fill="url(#knowtyGrad)"
-            />
-            <path
-              d="M20.5 15 v18 M20.5 25 l8.5 -9.5 M20.5 25 l8.5 9.5"
-              stroke="#FFFFFF"
-              strokeWidth="4.2"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <img src="/knowty-icon.png" alt="KNOWTY" className="h-8 w-8" />
           <span className="text-[10px] font-bold tracking-[0.25em]">KNOWTY</span>
         </a>
       </footer>
