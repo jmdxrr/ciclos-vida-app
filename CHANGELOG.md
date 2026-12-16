@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/jmdxrr/ciclos-vida-app/compare/v1.1.0...v1.1.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* logo KNOWTY tal cual — PNG real del icono en vez del SVG recreado ([#15](https://github.com/jmdxrr/ciclos-vida-app/issues/15)) ([49e1363](https://github.com/jmdxrr/ciclos-vida-app/commit/49e13631c2404406dae9ddfa082b4d8ca87b7b1d))
+
 ## [1.1.0](https://github.com/jmdxrr/ciclos-vida-app/compare/v1.0.0...v1.1.0) (2026-12-16)
 
 
