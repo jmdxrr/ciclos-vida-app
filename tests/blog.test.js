@@ -142,3 +142,31 @@ describe('widget de voz ElevenLabs en todas las páginas', () => {
     expect(gen).toContain('CONVAI_WIDGET');
   });
 });
+
+describe('bloque de marca KNOWTY', () => {
+  const PAGES = [
+    'blog.html',
+    'ciclos-dinero-prosperidad-abundancia.html',
+    'control-vida-exito-ciclos.html',
+    'periodos-ciclo-anual.html',
+    ...ARTICLES.map((a) => `blog/${a.slug}.html`),
+  ];
+
+  it('icono + palabra KNOWTY enlazan a knowty.online, una vez por página y sin subrayar', () => {
+    for (const page of PAGES) {
+      const html = read(page);
+      const links = html.match(/href="https:\/\/knowty\.online"/g) ?? [];
+      expect(links, page).toHaveLength(1);
+      expect(html, page).toContain('aria-label="KNOWTY"');
+      expect(html, page).toContain('>KNOWTY</span>');
+      expect(html, page).not.toMatch(/knowty\.online"[^>]*class="[^"]*underline/);
+    }
+  });
+
+  it('los footers ya no muestran el dominio anterior como texto', () => {
+    for (const page of PAGES) {
+      const html = read(page);
+      expect(html.match(/>autodominio\.knowty\.online</g) ?? [], page).toHaveLength(0);
+    }
+  });
+});
