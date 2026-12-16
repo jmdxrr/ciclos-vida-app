@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0](https://github.com/jmdxrr/ciclos-vida-app/compare/v0.3.0...v1.0.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* dominio principal autodominio.knowty.online ([#10](https://github.com/jmdxrr/ciclos-vida-app/issues/10))
+
+### Features
+
+* dominio principal autodominio.knowty.online ([#10](https://github.com/jmdxrr/ciclos-vida-app/issues/10)) ([92a18b0](https://github.com/jmdxrr/ciclos-vida-app/commit/92a18b042fa61e4c07fdbca47360d9b4608d5bbc))
+
 ## [0.3.0](https://github.com/jmdxrr/ciclos-vida-app/compare/v0.2.0...v0.3.0) (2026-12-15)
 
 
