@@ -246,6 +246,11 @@ describe('regla: bloque de marca KNOWTY en el SPA', () => {
     const layout = readFileSync(join(ROOT, 'src', 'components', 'Layout.tsx'), 'utf8');
     expect(layout).not.toMatch(/>autodominio\.knowty\.online</);
   });
+
+  it('el encabezado del SPA es fijo (sticky top-0 z-40)', () => {
+    const layout = readFileSync(join(ROOT, 'src', 'components', 'Layout.tsx'), 'utf8');
+    expect(layout).toContain('<header className="sticky top-0 z-40');
+  });
 });
 
 describe('regla: maquinaria de CI y release en GitHub', () => {
