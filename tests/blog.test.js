@@ -169,4 +169,11 @@ describe('bloque de marca KNOWTY', () => {
       expect(html.match(/>autodominio\.knowty\.online</g) ?? [], page).toHaveLength(0);
     }
   });
+
+  it('el encabezado es fijo (sticky top-0 z-40) en todas las páginas', () => {
+    for (const page of PAGES) {
+      const html = read(page);
+      expect(html, page).toContain('<header class="sticky top-0 z-40');
+    }
+  });
 });
